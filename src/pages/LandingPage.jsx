@@ -3,9 +3,10 @@ import { Sparkles, Calendar, ShieldCheck, CreditCard } from "lucide-react";
 import TherapistCard from "../components/TherapistCard";
 
 // Mock Data
-import { MOCK_THERAPISTS } from "../data/data";
+import { TOP_THERAPISTS } from "../data/data";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { Link } from "react-router-dom";
 
 const LandingPage = () => {
   return (
@@ -96,13 +97,13 @@ const LandingPage = () => {
                 The most requested specialists this month.
               </p>
             </div>
-            <button className="text-teal-600 font-bold hover:underline">
+            <Link to={"/catalog"} className="text-teal-600 font-bold hover:underline">
               See all →
-            </button>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {MOCK_THERAPISTS.map((therapist) => (
+            {TOP_THERAPISTS.map((therapist) => (
               <TherapistCard key={therapist.id} therapist={therapist} />
             ))}
           </div>

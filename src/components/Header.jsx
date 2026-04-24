@@ -16,7 +16,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-gray-600 hover:text-teal-600 font-medium">Find Therapists</Link>
+          <Link to="/catalog" className="text-gray-600 hover:text-teal-600 font-medium">Find Therapists</Link>
           <Link to="/about" className="text-gray-600 hover:text-teal-600 font-medium">About Us</Link>
           
           <div className="h-6 w-[1px] bg-gray-200 mx-2"></div>
@@ -52,7 +52,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-b border-gray-100 p-6 space-y-4 shadow-xl">
-          <Link to="/" className="block text-lg font-medium text-gray-600">Find Therapists</Link>
+          <Link to="/catalog" className="block text-lg font-medium text-gray-600">Find Therapists</Link>
           {!isLoggedIn ? (
             <div className="flex flex-col gap-3 pt-4">
               <Link to="/login" className="w-full py-3 text-center border border-teal-600 text-teal-600 rounded-xl font-bold">Login</Link>

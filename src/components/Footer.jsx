@@ -1,4 +1,5 @@
 import { Globe, MessageCircle, Share2, Mail, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
@@ -28,8 +29,8 @@ const Footer = () => {
         <div>
           <h4 className="text-white font-bold mb-6">Quick Links</h4>
           <ul className="space-y-4 text-sm">
-            <li><a href="#" className="hover:text-teal-400 transition">Search Therapists</a></li>
-            <li><a href="/register" className="hover:text-teal-400 transition">Become a Therapist</a></li>
+            <li><Link to="/catalog" className="hover:text-teal-400 transition">Search Therapists</Link></li>
+            <li><Link to="/apply" className="hover:text-teal-400 transition">Become a Therapist</Link></li>
           </ul>
         </div>
 
