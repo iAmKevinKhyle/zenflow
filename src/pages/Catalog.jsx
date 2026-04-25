@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Filter, Search, SlidersHorizontal } from "lucide-react";
 import TherapistCard from "../components/TherapistCard";
 import { SPECIALTIES } from "../data/data";
-import { fetchTherapistsFromServer } from "../services/fetchTherapistsFromServer";
+import { getAllTherapistByParams } from "../services/therapist.services";
 
 const Catalog = () => {
   // Filters & Pagination State
@@ -22,7 +22,7 @@ const Catalog = () => {
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      const response = await fetchTherapistsFromServer({
+      const response = await getAllTherapistByParams({
         page: currentPage,
         limit: 6,
         specialty: selectedSpecialty,

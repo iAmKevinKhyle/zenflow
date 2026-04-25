@@ -2,6 +2,7 @@ import { Star, MapPin, Clock } from 'lucide-react';
 import { useState } from 'react';
 
 import logo from '../assets/zenflow.svg';
+import { Link } from 'react-router-dom';
 
 const TherapistCard = ({ therapist }) => {
   const [imgSrc, setImgSrc] = useState(therapist.image || logo);
@@ -45,9 +46,9 @@ const TherapistCard = ({ therapist }) => {
             <span className="text-xs text-gray-400 block uppercase tracking-wider">Starting at</span>
             <span className="text-xl font-bold text-gray-900">₱{therapist.price}</span>
           </div>
-          <button className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
+          <Link to={`/therapist/${ therapist.id }`} className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
             Book Now
-          </button>
+          </Link>
         </div>
       </div>
     </div>

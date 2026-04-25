@@ -53,8 +53,9 @@ const LoginCustomer = () => {
               to={"/register"}
               className="text-teal-600 font-bold ml-1 hover:underline"
             >
-              Sign Up
-            </Link>
+              Sign Up Now &nbsp;
+            </Link> 
+            It's free.
           </p>
         </div>
       </div>

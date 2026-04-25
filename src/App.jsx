@@ -11,12 +11,8 @@ import LoginCustomer from "./pages/auth/LoginCustomer";
 import RegisterCustomer from "./pages/auth/RegisterCustomer";
 import About from "./pages/About";
 import Catalog from "./pages/Catalog";
-
-const TherapistProfile = () => (
-  <div className="p-10">
-    <h1>Therapist Profile</h1>
-  </div>
-);
+import TherapistDetails from "./pages/customer/TherapistDetails";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
@@ -24,13 +20,18 @@ function App() {
 
   return (
     <Router>
+      <ScrollToTop />
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginCustomer />} />
           <Route path="/register" element={<RegisterCustomer />} />
           <Route path="/about" element={<About />} />
+
+          {/* Customers */}
           <Route path="/catalog" element={<Catalog />} />
+          <Route path="/therapist/:id" element={<TherapistDetails />} />
 
           {/* Dashboard */}
           <Route path="/auth/dashboard" element={<Auth />} />
