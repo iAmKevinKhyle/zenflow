@@ -29,12 +29,12 @@ const LandingPage = () => {
               traffic, no waiting—just pure bliss at home.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <button className="bg-teal-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-teal-700 shadow-xl shadow-teal-100 transition">
+              <Link to={"/catalog"} className="bg-teal-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-teal-700 shadow-xl shadow-teal-100 transition">
                 Book a Session
-              </button>
-              <button className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-50 transition">
+              </Link>
+              <Link to={"/services"} className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-200 transition">
                 View All Services
-              </button>
+              </Link>
             </div>
           </div>
 

@@ -23,12 +23,12 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
-              <Link to={`/${userRole.toLowerCase()}/dashboard`} className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg">
+              <Link to={`/${userRole.toLowerCase()}/dashboard`} className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
                 <User size={18} />
                 Dashboard
               </Link>
               <button className="text-gray-400 hover:text-red-500 transition">
-                <LogOut size={20} />
+                <LogOut size={20} className='cursor-pointer' />
               </button>
             </div>
           ) : (

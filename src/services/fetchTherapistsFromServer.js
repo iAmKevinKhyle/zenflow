@@ -19,6 +19,7 @@ export const fetchTherapistsFromServer = async (params) => {
 
   // 3. Sort data (This would be your MongoDB .sort() query)
   if (sortBy === "Price: Low to High") filtered.sort((a, b) => a.price - b.price);
+  if (sortBy === "Price: High to Low") filtered.sort((a, b) => b.price - a.price);
   if (sortBy === "Highest Rated") filtered.sort((a, b) => b.rating - a.rating);
 
   // 4. Slice data for the specific page

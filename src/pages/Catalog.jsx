@@ -135,73 +135,87 @@ const Catalog = () => {
               >
                 <option>Recommended</option>
                 <option>Price: Low to High</option>
+                <option>Price: High to Low</option>
                 <option>Highest Rated</option>
                 <option>Experience</option>
               </select>
             </div>
           </div>
 
-          {therapists.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                {therapists.map((therapist) => (
-                  <TherapistCard key={therapist.id} therapist={therapist} />
-                ))}
-              </div>
-
-              <div className="mt-12 flex justify-center items-center gap-2">
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(prev - 1, 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 border border-gray-200 rounded-xl bg-white text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-50 hover:text-teal-600 transition"
-                >
-                  Previous
-                </button>
-
-                {[...Array(totalPages)].map((_, index) => (
-                  <button
-                    key={index + 1}
-                    onClick={() => setCurrentPage(index + 1)}
-                    className={`w-10 h-10 rounded-xl font-bold transition ${
-                      currentPage === index + 1
-                        ? "bg-teal-600 text-white shadow-lg shadow-teal-100"
-                        : "bg-white text-gray-600 border border-gray-100 hover:bg-teal-50"
-                    }`}
-                  >
-                    {index + 1}
-                  </button>
-                ))}
-
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 border border-gray-200 rounded-xl bg-white text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-50 hover:text-teal-600 transition"
-                >
-                  Next
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="bg-white rounded-3xl p-20 text-center border-2 border-dashed border-gray-100">
-              <p className="text-gray-400 text-lg mb-4">
-                No match found for your filters.
-              </p>
-              <button
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedSpecialty("All");
-                  setMaxPrice(2500);
-                  setSortBy("Recommended");
-                }}
-                className="bg-teal-50 text-teal-600 px-6 py-2 rounded-xl font-bold hover:bg-teal-100 transition"
-              >
-                Reset Filters
-              </button>
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-50">
+              {[...Array(6)].map((_, i) => (
+                <div
+                  key={i}
+                  className="h-60 bg-gray-200 rounded-2xl animate-pulse"
+                ></div>
+              ))}
             </div>
+          ) : (
+            <>
+              {therapists.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {therapists.map((therapist) => (
+                      <TherapistCard key={therapist.id} therapist={therapist} />
+                    ))}
+                  </div>
+
+                  <div className="mt-12 flex justify-center items-center gap-2">
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.max(prev - 1, 1))
+                      }
+                      disabled={currentPage === 1}
+                      className="px-4 py-2 border border-gray-200 rounded-xl bg-white text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-50 hover:text-teal-600 transition"
+                    >
+                      Previous
+                    </button>
+
+                    {[...Array(totalPages)].map((_, index) => (
+                      <button
+                        key={index + 1}
+                        onClick={() => setCurrentPage(index + 1)}
+                        className={`w-10 h-10 rounded-xl font-bold transition ${
+                          currentPage === index + 1
+                            ? "bg-teal-600 text-white shadow-lg shadow-teal-100"
+                            : "bg-white text-gray-600 border border-gray-100 hover:bg-teal-50"
+                        }`}
+                      >
+                        {index + 1}
+                      </button>
+                    ))}
+
+                    <button
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                      }
+                      disabled={currentPage === totalPages}
+                      className="px-4 py-2 border border-gray-200 rounded-xl bg-white text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-teal-50 hover:text-teal-600 transition"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="bg-white rounded-3xl p-20 text-center border-2 border-dashed border-gray-100">
+                  <p className="text-gray-400 text-lg mb-4">
+                    No match found for your filters.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSearchTerm("");
+                      setSelectedSpecialty("All");
+                      setMaxPrice(2500);
+                      setSortBy("Recommended");
+                    }}
+                    className="bg-teal-50 text-teal-600 px-6 py-2 rounded-xl font-bold hover:bg-teal-100 transition"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
