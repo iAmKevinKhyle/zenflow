@@ -30,7 +30,7 @@ const Footer = () => {
           <h4 className="text-white font-bold mb-6">Quick Links</h4>
           <ul className="space-y-4 text-sm">
             <li><Link to="/catalog" className="hover:text-teal-400 transition">Search Therapists</Link></li>
-            <li><Link to="/apply" className="hover:text-teal-400 transition">Become a Therapist</Link></li>
+            <li><Link to="/about" className="hover:text-teal-400 transition">About ZenFlow</Link></li>
           </ul>
         </div>
 

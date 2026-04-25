@@ -10,9 +10,12 @@ import MainLayout from "./components/MainLayout";
 import LoginCustomer from "./pages/auth/LoginCustomer";
 import RegisterCustomer from "./pages/auth/RegisterCustomer";
 import About from "./pages/About";
-import Catalog from "./pages/Catalog";
-import TherapistDetails from "./pages/customer/TherapistDetails";
 import ScrollToTop from "./components/ScrollToTop";
+
+import Catalog from "./pages/customer/Catalog";
+import TherapistDetails from "./pages/customer/TherapistDetails";
+import Checkout from "./pages/customer/Checkout";
+import Success from "./pages/customer/Success";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
@@ -32,6 +35,8 @@ function App() {
           {/* Customers */}
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/therapist/:id" element={<TherapistDetails />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/success" element={<Success />} />
 
           {/* Dashboard */}
           <Route path="/auth/dashboard" element={<Auth />} />

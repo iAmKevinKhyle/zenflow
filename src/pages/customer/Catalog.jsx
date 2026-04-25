@@ -1,8 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
 import { Filter, Search, SlidersHorizontal } from "lucide-react";
-import TherapistCard from "../components/TherapistCard";
-import { SPECIALTIES } from "../data/data";
-import { getAllTherapistByParams } from "../services/therapist.services";
+
+import TherapistCard from "../../components/TherapistCard";
+
+import { SPECIALTIES } from "../../data/data";
+import { getAllTherapistByParams } from "../../services/therapist.services";
 
 const Catalog = () => {
   // Filters & Pagination State
