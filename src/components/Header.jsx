@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, User, LogOut } from 'lucide-react';
 
+import logo from "../assets/zenflow.svg"
+
 const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -10,12 +12,14 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
       <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center text-white font-black text-xl">Z</div>
+          <img src={logo} alt="ZenFlow logo" className="w-10 h-10 rounded-xl shadow" />
+          {/* <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center text-white font-black text-xl">Z</div> */}
           <span className="text-2xl font-bold text-gray-900 tracking-tight">ZenFlow</span>
         </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
+          <Link to="/" className="text-gray-600 hover:text-teal-600 font-medium">Home</Link>
           <Link to="/catalog" className="text-gray-600 hover:text-teal-600 font-medium">Find Therapists</Link>
           <Link to="/about" className="text-gray-600 hover:text-teal-600 font-medium">About Us</Link>
           
@@ -52,7 +56,9 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-b border-gray-100 p-6 space-y-4 shadow-xl">
+          <Link to="/" className="block text-lg font-medium text-gray-600">Home</Link>
           <Link to="/catalog" className="block text-lg font-medium text-gray-600">Find Therapists</Link>
+          <Link to="/about" className="block text-lg font-medium text-gray-600">About Us</Link>
           {!isLoggedIn ? (
             <div className="flex flex-col gap-3 pt-4">
               <Link to="/login" className="w-full py-3 text-center border border-teal-600 text-teal-600 rounded-xl font-bold">Login</Link>

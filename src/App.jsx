@@ -19,7 +19,7 @@ const TherapistProfile = () => (
 );
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true); 
+  const [isLoggedIn, setIsLoggedIn] = useState(false); 
   const [userRole, setUserRole] = useState('Customer');
 
   return (

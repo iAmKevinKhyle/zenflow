@@ -1,14 +1,20 @@
 import { Star, MapPin, Clock } from 'lucide-react';
+import { useState } from 'react';
+
+import logo from '../assets/zenflow.svg';
 
 const TherapistCard = ({ therapist }) => {
+  const [imgSrc, setImgSrc] = useState(therapist.image || logo);
+
   return (
     <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-teal-50 overflow-hidden group">
       {/* Image Section */}
       <div className="relative h-48 bg-gray-200">
         <img 
-          src={therapist.image || "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=500"} 
+          src={imgSrc} 
           alt={therapist.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          onError={() => setImgSrc(logo)}
         />
         <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-sm font-bold text-teal-700">
           <Star size={14} className="fill-teal-700" />
