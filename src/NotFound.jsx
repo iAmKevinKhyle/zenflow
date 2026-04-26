@@ -1,7 +1,9 @@
-import { Home, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Home, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const NotFound = () => {
+const NotFound = ({
+  message = "The page you are looking for doesn't exist or has been moved to a quieter location. Let's get you back to relaxation.",
+}) => {
   const navigate = useNavigate();
 
   return (
@@ -15,21 +17,19 @@ const NotFound = () => {
       <h2 className="text-3xl font-bold text-gray-800 mb-4">
         Oops! This page is at the spa.
       </h2>
-      <p className="text-gray-600 max-w-md mb-10 text-lg">
-        The page you are looking for doesn't exist or has been moved to a quieter location. Let's get you back to relaxation.
-      </p>
+      <p className="text-gray-600 max-w-md mb-10 text-lg">{message}</p>
 
       <div className="flex flex-col sm:flex-row gap-4">
-        <button 
+        <button
           onClick={() => navigate(-1)}
           className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-teal-600 text-teal-600 font-bold rounded-xl hover:bg-teal-50 transition"
         >
           <ArrowLeft size={20} />
           Go Back
         </button>
-        
-        <button 
-          onClick={() => navigate('/')}
+
+        <button
+          onClick={() => navigate("/")}
           className="flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 transition shadow-lg shadow-teal-200"
         >
           <Home size={20} />

@@ -70,7 +70,7 @@ const Checkout = () => {
           {/* Payment Column */}
           <div className="md:col-span-1">
             <div className="bg-white rounded-3xl p-6 shadow-xl border border-teal-50 sticky top-24">
-              <h2 className="text-lg font-bold text-gray-900 mb-6 uppercase text-[10px] tracking-widest text-gray-400">Bill Summary</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-6 uppercase text-[10px] tracking-widest">Bill Summary</h2>
               <div className="space-y-4 mb-8">
                 <div className="flex justify-between text-gray-600 text-sm font-medium">
                   <span>Service Rate</span>
@@ -100,7 +100,7 @@ const Checkout = () => {
 
       {/* --- SERVICE ADDRESS MODAL --- */}
       {showAddressModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
           <div className="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl relative animate-in fade-in zoom-in duration-200">
             <button 
               onClick={() => setShowAddressModal(false)}

@@ -271,7 +271,7 @@ export const TOP_THERAPISTS = [
     location: "Mandaluyong",
     price: 850,
     image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
-  }
+  },
 ];
 
 export const SPECIALTIES = [
@@ -304,5 +304,135 @@ export const THERAPIST_AVAILABILITY = {
   18: ["04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"],
   19: ["09:00 AM", "12:00 PM", "03:00 PM"],
   20: ["11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM"],
-  21: ["08:00 AM", "11:00 AM", "02:00 PM", "05:00 PM"]
+  21: ["08:00 AM", "11:00 AM", "02:00 PM", "05:00 PM"],
 };
+
+// simple booking mock data
+export const BOOKINGS = [
+  {
+    id: "BK-9921",
+    customerId: 1,
+    therapistId: 1,
+    therapist: "Maria Santos",
+    date: "April 28, 2026",
+    time: "02:00 PM",
+    status: "Upcoming",
+    price: 850,
+    image: "https://images.unsplash.com/photo-1596178065887-11386141a130?w=400",
+  },
+  {
+    id: "BK-8842",
+    customerId: 1,
+    therapistId: 3,
+    therapist: "Elena Ramos",
+    date: "March 15, 2026",
+    time: "10:00 AM",
+    status: "Completed",
+    price: 950,
+    image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400",
+  },
+];
+
+// detailed booking mock data
+export const MOCK_BOOKINGS = [
+  {
+    id: "BK-9921",
+    customerId: 1,
+    status: "Upcoming",
+    date: "April 28, 2026",
+    time: "02:00 PM",
+    therapist: {
+      id: 1,
+      name: "Maria Santos",
+      specialty: "Deep Tissue & Swedish",
+      phone: "+63 912 345 6789",
+      image: "https://images.unsplash.com/photo-1596178065887-11386141a130?w=400"
+    },
+    address: "Unit 12A, Sun Residences, Quezon City, Metro Manila",
+    payment: {
+      method: "Cash on Service (COS)",
+      total: 850
+    },
+    instructions: "Please call upon arrival at the lobby."
+  },
+  {
+    id: "BK-8842",
+    customerId: 1,
+    status: "Completed",
+    date: "March 15, 2026",
+    time: "10:00 AM",
+    therapist: {
+      id: 3,
+      name: "Elena Ramos",
+      specialty: "Aromatherapy",
+      phone: "+63 917 111 2233",
+      image: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400"
+    },
+    address: "Bldg 4, Eastwood City, Libis, Quezon City",
+    payment: {
+      method: "Visa Card (**** 4242)",
+      total: 1000
+    },
+    instructions: "Unit is on the 15th floor."
+  },
+  {
+    id: "BK-7731",
+    customerId: 1,
+    status: "Upcoming",
+    date: "May 02, 2026",
+    time: "04:00 PM",
+    therapist: {
+      id: 2,
+      name: "Juan Dela Cruz",
+      specialty: "Sports Massage",
+      phone: "+63 918 555 9988",
+      image: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=400"
+    },
+    address: "152 Jupiter St., Bel-Air, Makati City",
+    payment: {
+      method: "Cash on Service (COS)",
+      total: 1250
+    },
+    instructions: "Wait at the village gate, I will send the pass."
+  },
+  {
+    id: "BK-6610",
+    customerId: 3,
+    status: "Cancelled",
+    date: "February 10, 2026",
+    time: "01:00 PM",
+    therapist: {
+      id: 4,
+      name: "Ricardo Gomez",
+      specialty: "Deep Tissue",
+      phone: "+63 920 888 7766",
+      image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400"
+    },
+    address: "Tower 1, SMDC Light Mall, Mandaluyong City",
+    payment: {
+      method: "Mastercard (**** 9901)",
+      total: 1550
+    },
+    instructions: "Cancelled by user due to schedule conflict."
+  },
+  {
+    id: "BK-5520",
+    customerId: 5,
+    status: "Upcoming",
+    date: "April 30, 2026",
+    time: "09:00 AM",
+    therapist: {
+      id: 5,
+      name: "Liza Soberano",
+      specialty: "Thai Massage",
+      phone: "+63 945 444 3322",
+      image: "https://images.unsplash.com/photo-1591343395582-355a448d485c?w=400"
+    },
+    address: "Avida Towers Turf, BGC, Taguig City",
+    payment: {
+      method: "Cash on Service (COS)",
+      total: 1150
+    },
+    instructions: "Please wear a mask upon entering the building."
+  }
+];

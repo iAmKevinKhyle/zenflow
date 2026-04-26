@@ -23,11 +23,11 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
           <Link to="/catalog" className="text-gray-600 hover:text-teal-600 font-medium">Find Therapists</Link>
           <Link to="/about" className="text-gray-600 hover:text-teal-600 font-medium">About Us</Link>
           
-          <div className="h-6 w-[1px] bg-gray-200 mx-2"></div>
+          <div className="h-6 w-px bg-gray-200 mx-2"></div>
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
-              <Link to={`/${userRole.toLowerCase()}/dashboard`} className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+              <Link to={"/dashboard"} className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
                 <User size={18} />
                 Dashboard
               </Link>

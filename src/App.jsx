@@ -16,9 +16,12 @@ import Catalog from "./pages/customer/Catalog";
 import TherapistDetails from "./pages/customer/TherapistDetails";
 import Checkout from "./pages/customer/Checkout";
 import Success from "./pages/customer/Success";
+import Dashboard from "./pages/customer/Dashboard";
+import Settings from "./pages/customer/Settings";
+import BookingDetails from "./pages/customer/BookingDetails";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [isLoggedIn, setIsLoggedIn] = useState(true); 
   const [userRole, setUserRole] = useState('Customer');
 
   return (
@@ -37,8 +40,11 @@ function App() {
           <Route path="/therapist/:id" element={<TherapistDetails />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/success" element={<Success />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/booking/:id" element={<BookingDetails />} />
 
-          {/* Dashboard */}
+          {/* Admin/Therapist Login */}
           <Route path="/auth/dashboard" element={<Auth />} />
 
           {/* Not Found */}
