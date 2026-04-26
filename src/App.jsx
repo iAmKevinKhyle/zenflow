@@ -26,6 +26,7 @@ import TherapistDashboard from "./pages/therapist/Dashboard";
 import TherapistProfile from "./pages/therapist/Profile";
 import Earnings from "./pages/therapist/Earnings";
 import Schedule from "./pages/therapist/Schedule";
+import AuthTherapist from "./pages/auth/AuthTherapist";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
@@ -36,7 +37,7 @@ function App() {
       <ScrollToTop />
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
-          {/* Customer Public Routes (Doesn't required login to access) */}
+          {/* Public Routes (Doesn't required login to access) */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginCustomer />} />
           <Route path="/register" element={<RegisterCustomer />} />
@@ -51,8 +52,8 @@ function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
 
-          {/* Therapist Login */}
-          <Route path="/auth/dashboard" element={<Auth />} />
+          {/* Therapist Auth (Public routes) */}
+          <Route path="/join/therapist" element={<AuthTherapist />} />
 
           {/* Therapist */}
           <Route path="/therapist/dashboard" element={<TherapistDashboard />} />

@@ -32,8 +32,8 @@ const Footer = ({ userRole = 'Customer' }) => {
           <h4 className="text-white font-bold mb-6">Explore</h4>
           <ul className="space-y-4 text-sm">
             <li><Link to="/catalog" className="hover:text-teal-400 transition">Search Therapists</Link></li>
+            <li><Link to="/join/therapist" className="hover:text-teal-400 transition">Join as Therapist</Link></li>
             <li><Link to="/about" className="hover:text-teal-400 transition">About ZenFlow</Link></li>
-            <li><Link to="/careers" className="hover:text-teal-400 transition">Join as Therapist</Link></li>
           </ul>
         </div>
 
