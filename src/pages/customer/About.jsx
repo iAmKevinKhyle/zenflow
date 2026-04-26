@@ -61,11 +61,11 @@ const About = () => {
             <div className="pt-4 border-t border-gray-100">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold">100+</div>
-                <p className="font-semibold text-gray-800 text-lg text-sm">Professional Therapists</p>
+                <p className="font-semibold text-gray-800 text-lg">Professional Therapists</p>
               </div>
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center text-teal-700 font-bold">5k+</div>
-                <p className="font-semibold text-gray-800 text-lg text-sm">Happy Sessions Delivered</p>
+                <p className="font-semibold text-gray-800 text-lg">Happy Sessions Delivered</p>
               </div>
             </div>
           </div>

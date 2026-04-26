@@ -1,50 +1,76 @@
-import React from 'react';
-import { Calendar, Clock, MapPin, Wallet, Star, ChevronRight, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { 
+  Calendar, Clock, Wallet, Star, 
+  ChevronRight, Play, CheckCircle,
+  Power
+} from 'lucide-react';
+import AppointmentCard from '../../components/AppointmentCard';
+import { getAllAppointments } from '../../services/appointment.services';
+import DashboardSkeleton from '../../components/DashboardSkeleton';
+import NotFound from '../../NotFound';
 
 const TherapistDashboard = () => {
-  const appointments = [
-    {
-      id: "BK-9921",
-      customer: "Juan Dela Cruz",
-      time: "02:00 PM",
-      date: "Today",
-      address: "Unit 12A, Sun Residences, QC",
-      payment: "COS", // Cash on Service
-      amount: 850,
-      status: "Upcoming"
-    },
-    {
-      id: "BK-9925",
-      customer: "Sarah G.",
-      time: "05:00 PM",
-      date: "Today",
-      address: "BGC, Taguig City",
-      payment: "Prepaid",
-      amount: 1200,
-      status: "Upcoming"
+  const id = 1;
+  const [isOnline, setIsOnline] = useState(true);
+  const [status, setStatus] = useState(null);
+  const [todaysAppointments, setTodaysAppointments] = useState([])
+
+  useEffect(() => {
+    const loadData = async ()  => {
+      const apt = await getAllAppointments(id);
+
+      setStatus(apt.status)
+      setTodaysAppointments(apt.data)
     }
-  ];
+
+    loadData()
+  }, [id])
+
+  if(!status) return <DashboardSkeleton />
+
+  if (status === 404) return <NotFound />
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
-      {/* Therapist Stats Banner */}
-      <div className="bg-teal-900 text-white pt-16 pb-12 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <p className="text-teal-300 text-xs font-bold uppercase tracking-widest mb-2">Today's Earnings</p>
-            <h1 className="text-4xl font-black">₱2,050</h1>
-          </div>
-          <div className="flex gap-8">
+      {/* 1. STATUS & QUICK STATS BAR */}
+      <div className={`${isOnline ? 'bg-teal-900' : 'bg-gray-800'} text-white pt-16 pb-12 px-6 transition-colors duration-500`}>
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div>
-              <p className="text-teal-300 text-xs font-bold uppercase tracking-widest mb-2">Rating</p>
-              <div className="flex items-center gap-1">
-                <Star size={18} className="fill-orange-400 text-orange-400" />
-                <span className="text-xl font-bold">4.9</span>
-              </div>
+              <p className="text-teal-300 text-xs font-bold uppercase tracking-widest mb-2">Welcome Back,</p>
+              <h1 className="text-4xl font-black tracking-tight">Maria Santos</h1>
             </div>
-            <div>
-              <p className="text-teal-300 text-xs font-bold uppercase tracking-widest mb-2">Status</p>
-              <span className="bg-teal-800 px-3 py-1 rounded-full text-xs font-bold border border-teal-700">Active Now</span>
+            
+            {/* Online/Offline Toggle */}
+            <button 
+              onClick={() => setIsOnline(!isOnline)}
+              className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-bold transition-all ${
+                isOnline 
+                ? 'bg-teal-500 shadow-lg shadow-teal-500/20 text-white' 
+                : 'bg-gray-700 text-gray-400'
+              }`}
+            >
+              <Power size={20} />
+              {isOnline ? "You are Online" : "Go Online"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+              <p className="text-teal-400 text-[10px] font-bold uppercase mb-1">Today's Total</p>
+              <p className="text-2xl font-black">₱2,050</p>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+              <p className="text-teal-400 text-[10px] font-bold uppercase mb-1">Bookings</p>
+              <p className="text-2xl font-black">2</p>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+              <p className="text-teal-400 text-[10px] font-bold uppercase mb-1">Rating</p>
+              <p className="text-2xl font-black flex items-center gap-1">4.9 <Star size={18} className="fill-orange-400 text-orange-400 border-none"/></p>
+            </div>
+            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+              <p className="text-teal-400 text-[10px] font-bold uppercase mb-1">Avg. Response</p>
+              <p className="text-2xl font-black">4m</p>
             </div>
           </div>
         </div>
@@ -52,78 +78,51 @@ const TherapistDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-6 -mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* Main Feed: Today's Schedule */}
+        {/* 2. MAIN SCHEDULE (Left Column) */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Today's Route</h2>
-            
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold text-gray-900">Upcoming Route</h2>
+              <span className="text-xs font-bold text-teal-600 bg-teal-50 px-3 py-1 rounded-full uppercase tracking-widest">Today</span>
+            </div>
+
             <div className="space-y-4">
-              {appointments.map((apt) => (
-                <div key={apt.id} className="group p-6 bg-gray-50 rounded-2xl border border-transparent hover:border-teal-500 transition cursor-pointer">
-                  <div className="flex flex-col md:flex-row justify-between gap-4">
-                    <div className="flex gap-4">
-                      <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-teal-600 font-bold shadow-sm">
-                        {apt.time.split(':')[0]}
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-gray-900 text-lg">{apt.customer}</h3>
-                        <div className="flex items-center gap-2 text-gray-500 text-sm mt-1">
-                          <MapPin size={14} /> {apt.address}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-black text-gray-900 text-lg">₱{apt.amount}</p>
-                      <span className={`text-[10px] font-black uppercase px-2 py-1 rounded-md ${
-                        apt.payment === 'COS' ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'
-                      }`}>
-                        {apt.payment}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-6 flex gap-2">
-                    <button className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-teal-700 transition">
-                      Start Navigation
-                    </button>
-                    <button className="px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl font-bold text-sm hover:bg-gray-50 transition">
-                      Details
-                    </button>
-                  </div>
-                </div>
+              {todaysAppointments.map((apt) => (
+                <AppointmentCard key={apt.id} apt={apt} />
               ))}
             </div>
           </div>
         </div>
 
-        {/* Sidebar: Availability & Insights */}
+        {/* 3. WALLET & SETTINGS (Right Column) */}
         <div className="space-y-6">
+          {/* Payout Card */}
           <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
               <Wallet size={18} className="text-teal-600" />
-              Payout Summary
+              Wallet Balance
             </h3>
             <div className="space-y-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Collected Cash (COS)</span>
-                <span className="font-bold text-gray-900">₱850</span>
+              <div className="flex justify-between items-end">
+                <div>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Available for Payout</p>
+                  <p className="text-3xl font-black text-gray-900">₱4,120.00</p>
+                </div>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Online Payments</span>
-                <span className="font-bold text-gray-900">₱1,200</span>
-              </div>
-              <div className="pt-4 border-t border-gray-100 flex justify-between font-bold">
-                <span>Total for Payout</span>
-                <span className="text-teal-600">₱2,050</span>
-              </div>
+              <button className="w-full bg-teal-600 text-white py-4 rounded-2xl font-black text-sm shadow-lg shadow-teal-100 hover:bg-teal-700 transition">
+                Withdraw to GCash
+              </button>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-             <h3 className="font-bold text-gray-900 mb-4">Availability</h3>
-             <p className="text-xs text-gray-500 mb-4">You are currently visible to customers in **Quezon City**.</p>
-             <button className="w-full py-3 bg-red-50 text-red-600 rounded-xl font-bold text-sm hover:bg-red-100 transition">
-               Go Offline
-             </button>
+          {/* Quick Notice */}
+          <div className="bg-orange-50 rounded-3xl p-6 border border-orange-100">
+             <h4 className="flex items-center gap-2 text-orange-800 font-bold text-sm mb-2">
+               <Clock size={16} /> Reminder
+             </h4>
+             <p className="text-xs text-orange-700 leading-relaxed font-medium">
+               Please remember to ask for **Cash on Service** payment from Mr. Dela Cruz after the session.
+             </p>
           </div>
         </div>
 

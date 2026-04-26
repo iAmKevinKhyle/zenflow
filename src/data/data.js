@@ -436,3 +436,28 @@ export const MOCK_BOOKINGS = [
     instructions: "Please wear a mask upon entering the building."
   }
 ];
+
+export const TODAYS_APPOINTMENT = [
+    {
+      id: "BK-9921",
+      therapistId: 1,
+      customer: "Juan Dela Cruz",
+      time: "02:00 PM",
+      type: "Swedish Massage",
+      address: "Unit 12A, Sun Residences, QC",
+      payment: "COS",
+      amount: 850,
+      status: "Upcoming"
+    },
+    {
+      id: "BK-9925",
+      therapistId: 1,
+      customer: "Sarah G.",
+      time: "05:00 PM",
+      type: "Deep Tissue",
+      address: "BGC, Taguig City",
+      payment: "Prepaid",
+      amount: 1200,
+      status: "Upcoming"
+    }
+  ];

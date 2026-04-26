@@ -25,7 +25,7 @@ import BookingDetails from "./pages/customer/BookingDetails";
 import TherapistDashboard from "./pages/therapist/TherapistDashboard";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [isLoggedIn, setIsLoggedIn] = useState(true); 
   const [userRole, setUserRole] = useState('Customer');
 
   return (

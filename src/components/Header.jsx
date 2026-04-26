@@ -80,9 +80,9 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
                 {userRole} Portal
               </Link>
               
-              <Link to="/settings" className="text-gray-400 hover:text-teal-600 transition">
+              {/* <Link to="/settings" className="text-gray-400 hover:text-teal-600 transition">
                 <Settings size={20} />
-              </Link>
+              </Link> */}
 
               <button className="text-gray-400 hover:text-red-500 transition">
                 <LogOut size={20} className='cursor-pointer' />
@@ -109,7 +109,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-b border-gray-100 p-6 space-y-4 shadow-xl animate-in slide-in-from-top duration-300">
-          {currentLinks.map((link) => (
+          {currentLinks().map((link) => (
             <Link 
               key={link.path} 
               to={link.path} 
