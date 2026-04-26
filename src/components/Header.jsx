@@ -14,10 +14,12 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
   };
 
   const navLinks = {
-    Customer: [
+    Public: [
       { name: "Home", path: "/" },
-      { name: "Find Therapists", path: "/catalog" },
       { name: "About Us", path: "/about" },
+    ],
+    Customer: [
+      { name: "Find Therapists", path: "/catalog" },
     ],
     Therapist: [
       { name: "Schedule", path: "/therapist/dashboard" },
@@ -31,7 +33,17 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
     ],
   };
 
-  const currentLinks = navLinks[userRole] || navLinks.Customer;
+  const currentLinks = () => {
+    if (!isLoggedIn) {
+      return navLinks['Public'];
+    }
+
+    if (isLoggedIn && userRole === "Customer") {
+      return [...navLinks['Public'], ...navLinks[userRole]]
+    }
+
+    return navLinks[userRole] || navLinks.Public
+  };
 
   return (
     <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
@@ -45,7 +57,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
           <div className="flex items-center gap-6">
-            {currentLinks.map((link) => (
+            {currentLinks().map((link) => (
               <Link 
                 key={link.path} 
                 to={link.path} 

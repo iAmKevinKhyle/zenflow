@@ -1,17 +1,18 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useState } from "react";
 
-// components
+// Other Components
 import NotFound from "./NotFound";
 import TherapistCard from './components/TherapistCard';
 import Auth from "./pages/auth/Auth";
-import LandingPage from "./pages/customer/LandingPage";
 import MainLayout from "./components/MainLayout";
+import ScrollToTop from "./components/ScrollToTop";
+
+// Customer Components
 import LoginCustomer from "./pages/auth/LoginCustomer";
 import RegisterCustomer from "./pages/auth/RegisterCustomer";
 import About from "./pages/customer/About";
-import ScrollToTop from "./components/ScrollToTop";
-
+import LandingPage from "./pages/customer/LandingPage";
 import Catalog from "./pages/customer/Catalog";
 import TherapistDetails from "./pages/customer/TherapistDetails";
 import Checkout from "./pages/customer/Checkout";
@@ -19,24 +20,26 @@ import Success from "./pages/customer/Success";
 import Dashboard from "./pages/customer/Dashboard";
 import Settings from "./pages/customer/Settings";
 import BookingDetails from "./pages/customer/BookingDetails";
+
+// Therapist Components
 import TherapistDashboard from "./pages/therapist/TherapistDashboard";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true); 
-  const [userRole, setUserRole] = useState('Therapist');
+  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [userRole, setUserRole] = useState('Customer');
 
   return (
     <Router>
       <ScrollToTop />
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
-          {/* Customer Public Routes */}
+          {/* Customer Public Routes (Doesn't required login to access) */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginCustomer />} />
           <Route path="/register" element={<RegisterCustomer />} />
           <Route path="/about" element={<About />} />
 
-          {/* Customers */}
+          {/* Customers (logged in required to access)*/}
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/therapist/:id" element={<TherapistDetails />} />
           <Route path="/checkout" element={<Checkout />} />
