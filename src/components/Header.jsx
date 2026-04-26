@@ -22,9 +22,9 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
       { name: "Find Therapists", path: "/catalog" },
     ],
     Therapist: [
-      { name: "Schedule", path: "/therapist/dashboard" },
+      { name: "Schedule", path: "/therapist/schedules" },
       { name: "Earnings", path: "/therapist/earnings" },
-      { name: "Profile", path: "/therapist/profile-settings" },
+      { name: "Profile", path: "/therapist/profile" },
     ],
     Admin: [
       { name: "Users", path: "/admin/users" },

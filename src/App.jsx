@@ -22,10 +22,13 @@ import Settings from "./pages/customer/Settings";
 import BookingDetails from "./pages/customer/BookingDetails";
 
 // Therapist Components
-import TherapistDashboard from "./pages/therapist/TherapistDashboard";
+import TherapistDashboard from "./pages/therapist/Dashboard";
+import TherapistProfile from "./pages/therapist/Profile";
+import Earnings from "./pages/therapist/Earnings";
+import Schedule from "./pages/therapist/Schedule";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true); 
+  const [isLoggedIn, setIsLoggedIn] = useState(false); 
   const [userRole, setUserRole] = useState('Customer');
 
   return (
@@ -53,6 +56,9 @@ function App() {
 
           {/* Therapist */}
           <Route path="/therapist/dashboard" element={<TherapistDashboard />} />
+          <Route path="/therapist/profile" element={<TherapistProfile />} />
+          <Route path="/therapist/earnings" element={<Earnings />} />
+          <Route path="/therapist/schedules" element={<Schedule />} />
 
           {/* Not Found */}
           <Route path="*" element={<NotFound />} />
