@@ -1,15 +1,15 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useState } from "react";
 
-// component
+// components
 import NotFound from "./NotFound";
 import TherapistCard from './components/TherapistCard';
 import Auth from "./pages/auth/Auth";
-import LandingPage from "./pages/LandingPage";
+import LandingPage from "./pages/customer/LandingPage";
 import MainLayout from "./components/MainLayout";
 import LoginCustomer from "./pages/auth/LoginCustomer";
 import RegisterCustomer from "./pages/auth/RegisterCustomer";
-import About from "./pages/About";
+import About from "./pages/customer/About";
 import ScrollToTop from "./components/ScrollToTop";
 
 import Catalog from "./pages/customer/Catalog";
@@ -19,17 +19,18 @@ import Success from "./pages/customer/Success";
 import Dashboard from "./pages/customer/Dashboard";
 import Settings from "./pages/customer/Settings";
 import BookingDetails from "./pages/customer/BookingDetails";
+import TherapistDashboard from "./pages/therapist/TherapistDashboard";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(true); 
-  const [userRole, setUserRole] = useState('Customer');
+  const [userRole, setUserRole] = useState('Therapist');
 
   return (
     <Router>
       <ScrollToTop />
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
-          {/* Public Routes */}
+          {/* Customer Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginCustomer />} />
           <Route path="/register" element={<RegisterCustomer />} />
@@ -44,8 +45,11 @@ function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/booking/:id" element={<BookingDetails />} />
 
-          {/* Admin/Therapist Login */}
+          {/* Therapist Login */}
           <Route path="/auth/dashboard" element={<Auth />} />
+
+          {/* Therapist */}
+          <Route path="/therapist/dashboard" element={<TherapistDashboard />} />
 
           {/* Not Found */}
           <Route path="*" element={<NotFound />} />

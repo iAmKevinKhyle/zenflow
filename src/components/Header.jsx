@@ -1,11 +1,37 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, User, LogOut } from 'lucide-react';
-
-import logo from "../assets/zenflow.svg"
+import { Menu, X, User, LogOut, Settings } from 'lucide-react';
+import logo from "../assets/zenflow.svg";
 
 const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  // Helper to determine the dashboard path based on role
+  const getDashboardPath = () => {
+    if (userRole === "Therapist") return "/therapist/dashboard";
+    if (userRole === "Admin") return "/admin/dashboard";
+    return "/dashboard";
+  };
+
+  const navLinks = {
+    Customer: [
+      { name: "Home", path: "/" },
+      { name: "Find Therapists", path: "/catalog" },
+      { name: "About Us", path: "/about" },
+    ],
+    Therapist: [
+      { name: "Schedule", path: "/therapist/dashboard" },
+      { name: "Earnings", path: "/therapist/earnings" },
+      { name: "Profile", path: "/therapist/profile-settings" },
+    ],
+    Admin: [
+      { name: "Users", path: "/admin/users" },
+      { name: "Verify Therapists", path: "/admin/verify" },
+      { name: "Revenue", path: "/admin/earnings" },
+    ],
+  };
+
+  const currentLinks = navLinks[userRole] || navLinks.Customer;
 
   return (
     <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
@@ -13,24 +39,39 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="ZenFlow logo" className="w-10 h-10 rounded-xl shadow" />
-          {/* <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center text-white font-black text-xl">Z</div> */}
           <span className="text-2xl font-bold text-gray-900 tracking-tight">ZenFlow</span>
         </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-gray-600 hover:text-teal-600 font-medium">Home</Link>
-          <Link to="/catalog" className="text-gray-600 hover:text-teal-600 font-medium">Find Therapists</Link>
-          <Link to="/about" className="text-gray-600 hover:text-teal-600 font-medium">About Us</Link>
+          <div className="flex items-center gap-6">
+            {currentLinks.map((link) => (
+              <Link 
+                key={link.path} 
+                to={link.path} 
+                className="text-gray-600 hover:text-teal-600 font-medium transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
           
           <div className="h-6 w-px bg-gray-200 mx-2"></div>
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
-              <Link to={"/dashboard"} className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg hover:bg-gray-200 transition">
+              <Link 
+                to={getDashboardPath()} 
+                className="flex items-center gap-2 text-gray-700 font-semibold bg-gray-50 px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+              >
                 <User size={18} />
-                Dashboard
+                {userRole} Portal
               </Link>
+              
+              <Link to="/settings" className="text-gray-400 hover:text-teal-600 transition">
+                <Settings size={20} />
+              </Link>
+
               <button className="text-gray-400 hover:text-red-500 transition">
                 <LogOut size={20} className='cursor-pointer' />
               </button>
@@ -55,17 +96,38 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-white border-b border-gray-100 p-6 space-y-4 shadow-xl">
-          <Link to="/" className="block text-lg font-medium text-gray-600">Home</Link>
-          <Link to="/catalog" className="block text-lg font-medium text-gray-600">Find Therapists</Link>
-          <Link to="/about" className="block text-lg font-medium text-gray-600">About Us</Link>
+        <div className="md:hidden bg-white border-b border-gray-100 p-6 space-y-4 shadow-xl animate-in slide-in-from-top duration-300">
+          {currentLinks.map((link) => (
+            <Link 
+              key={link.path} 
+              to={link.path} 
+              onClick={() => setIsOpen(false)}
+              className="block text-lg font-medium text-gray-600 hover:text-teal-600"
+            >
+              {link.name}
+            </Link>
+          ))}
+          
+          <hr className="border-gray-100" />
+
           {!isLoggedIn ? (
-            <div className="flex flex-col gap-3 pt-4">
+            <div className="flex flex-col gap-3 pt-2">
               <Link to="/login" className="w-full py-3 text-center border border-teal-600 text-teal-600 rounded-xl font-bold">Login</Link>
-              <Link to="/login" className="w-full py-3 text-center bg-teal-600 text-white rounded-xl font-bold">Register</Link>
+              <Link to="/register" className="w-full py-3 text-center bg-teal-600 text-white rounded-xl font-bold">Register</Link>
             </div>
           ) : (
-            <Link to="/dashboard" className="block text-lg font-medium text-teal-600">My Dashboard</Link>
+            <div className="space-y-4 pt-2">
+              <Link 
+                to={getDashboardPath()} 
+                onClick={() => setIsOpen(false)}
+                className="block text-lg font-medium text-teal-600"
+              >
+                {userRole} Dashboard
+              </Link>
+              <button className="flex items-center gap-2 text-red-500 font-bold">
+                <LogOut size={20} /> Logout
+              </button>
+            </div>
           )}
         </div>
       )}

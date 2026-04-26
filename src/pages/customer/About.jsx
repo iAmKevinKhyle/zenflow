@@ -1,6 +1,6 @@
 import React from 'react';
 import { Heart, Users, ShieldCheck, Leaf } from 'lucide-react';
-import ValuesGrid from '../components/ValuesGrid';
+import ValuesGrid from '../../components/ValuesGrid';
 
 const About = () => {
   const VALUES = [

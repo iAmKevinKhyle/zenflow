@@ -8,7 +8,7 @@ const MainLayout = ({ children, isLoggedIn, userRole }) => {
       <main className="flex-grow">
         {children}
       </main>
-      <Footer />
+      <Footer userRole={userRole}/>
     </div>
   );
 };

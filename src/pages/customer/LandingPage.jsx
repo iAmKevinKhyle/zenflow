@@ -1,11 +1,11 @@
 import React from "react";
 import { Sparkles, Calendar, ShieldCheck, CreditCard } from "lucide-react";
-import TherapistCard from "../components/TherapistCard";
+import TherapistCard from "../../components/TherapistCard";
 
 // Mock Data
-import { TOP_THERAPISTS } from "../data/data";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { TOP_THERAPISTS } from "../../data/data";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
 import { Link } from "react-router-dom";
 
 const LandingPage = () => {
