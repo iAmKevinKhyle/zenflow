@@ -29,8 +29,8 @@ import Schedule from "./pages/therapist/Schedule";
 import AuthTherapist from "./pages/auth/AuthTherapist";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
-  const [userRole, setUserRole] = useState('Customer');
+  const [isLoggedIn, setIsLoggedIn] = useState(true); 
+  const [userRole, setUserRole] = useState('Admin');
 
   return (
     <Router>
