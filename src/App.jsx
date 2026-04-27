@@ -4,7 +4,6 @@ import { useState } from "react";
 // Other Components
 import NotFound from "./NotFound";
 import TherapistCard from './components/TherapistCard';
-import Auth from "./pages/auth/Auth";
 import MainLayout from "./components/MainLayout";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -14,11 +13,11 @@ import RegisterCustomer from "./pages/auth/RegisterCustomer";
 import About from "./pages/customer/About";
 import LandingPage from "./pages/customer/LandingPage";
 import Catalog from "./pages/customer/Catalog";
-import TherapistDetails from "./pages/customer/TherapistDetails";
 import Checkout from "./pages/customer/Checkout";
 import Success from "./pages/customer/Success";
 import Dashboard from "./pages/customer/Dashboard";
 import Settings from "./pages/customer/Settings";
+import TherapistDetails from "./pages/customer/TherapistDetails";
 import BookingDetails from "./pages/customer/BookingDetails";
 
 // Therapist Components
@@ -27,6 +26,13 @@ import TherapistProfile from "./pages/therapist/Profile";
 import Earnings from "./pages/therapist/Earnings";
 import Schedule from "./pages/therapist/Schedule";
 import AuthTherapist from "./pages/auth/AuthTherapist";
+
+import Auth from "./pages/auth/Auth";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import UsersPage from "./pages/admin/UsersPage";
+import RevenuePage from "./pages/admin/RevenuePage";
+import VerifyTherapists from "./pages/admin/VerifyTherapists";
+import ApplicationsPage from "./pages/admin/ApplicationsPage";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(true); 
@@ -60,6 +66,16 @@ function App() {
           <Route path="/therapist/profile" element={<TherapistProfile />} />
           <Route path="/therapist/earnings" element={<Earnings />} />
           <Route path="/therapist/schedules" element={<Schedule />} />
+
+          {/* Admin Login Page */}
+          <Route path="/auth/admin" element={<Auth />} />
+
+          {/* Admin routes */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<UsersPage />} />
+          <Route path="/admin/earnings" element={<RevenuePage />} />
+          <Route path="/admin/applications" element={<ApplicationsPage />} />
+          <Route path="/admin/verify" element={<VerifyTherapists />} />
 
           {/* Not Found */}
           <Route path="*" element={<NotFound />} />

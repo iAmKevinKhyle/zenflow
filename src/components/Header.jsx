@@ -28,7 +28,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
     ],
     Admin: [
       { name: "Users", path: "/admin/users" },
-      { name: "Verify Therapists", path: "/admin/verify" },
+      { name: "Verify Therapists", path: "/admin/applications" },
       { name: "Revenue", path: "/admin/earnings" },
     ],
   };
@@ -101,7 +101,7 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
         </div>
 
         {/* Mobile Toggle */}
-        <button className="md:hidden text-gray-600" onClick={() => setIsOpen(!isOpen)}>
+        <button className="md:hidden text-gray-600 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
           {isOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>

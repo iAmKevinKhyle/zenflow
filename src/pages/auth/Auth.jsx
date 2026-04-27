@@ -1,62 +1,117 @@
-import React, { useState } from "react";
-import { Mail, Lock, User, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Mail, Lock, ArrowRight, CheckCircle2, ShieldCheck, Activity } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import logo from "../../assets/zenflow-transparent.svg";
 
 const Auth = () => {
-  const [role, setRole] = useState("Therapist"); // Default role
+  const [loginInfo, setLoginInfo] = useState({
+    email: "",
+    password: "",
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Form submitted for:", role);
-    // Logic for backend will go here later
+
+    console.log(loginInfo);
   };
 
   return (
-    <div className="min-h-[100vh] flex items-center justify-center px-4">
-      <div className="bg-white w-full max-w-md rounded-3xl shadow-xl overflow-hidden border border-teal-50">
-        <div className="p-8">
-          <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">
-            Welcome Back!
-          </h2>
+    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+      <div className="hidden md:flex justify-center md:w-1/2 bg-slate-900 p-16 flex-col gap-10 text-white relative overflow-hidden">
+        {/* Changed background to bg-slate-900 to give it a more "System Command" feel */}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-xl mb-4">
-              {["Admin", "Therapist"].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRole(r)}
-                  className={`flex-1 py-2 rounded-lg text-sm font-semibold transition ${role === r ? "bg-teal-600 text-white shadow-md" : "text-gray-500 hover:text-teal-600"}`}
-                >
-                  {r}
-                </button>
-              ))}
+        <div className="relative z-10">
+          <h1 className="text-5xl font-black leading-tight mb-6">
+            ZenFlow <br />
+            <span className="text-teal-500">Command Center</span>
+          </h1>
+          <p className="text-slate-300 text-lg max-w-md leading-relaxed">
+            Secure administrative access for platform oversight. Monitor
+            transactions, verify service providers, and manage system-wide
+            operations from a single encrypted gateway.
+          </p>
+        </div>
+
+        <div className="relative z-10 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="p-2 bg-slate-800 rounded-lg text-teal-400">
+              <ShieldCheck size={20} />
             </div>
-
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 text-gray-400" size={20} />
-              <input
-                type="email"
-                placeholder="Email Address"
-                className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                required
-              />
+            <span className="font-bold">Restricted Access Only</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="p-2 bg-slate-800 rounded-lg text-teal-400">
+              <Activity size={20} />
             </div>
-
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
-              <input
-                type="password"
-                placeholder="Password"
-                className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                required
-              />
+            <span className="font-bold">Real-time Platform Monitoring</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="p-2 bg-slate-800 rounded-lg text-teal-400">
+              <Lock size={20} />
             </div>
+            <span className="font-bold">Encrypted Session</span>
+          </div>
+        </div>
 
-            <button
-              type="submit"
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl transition shadow-lg mt-4"
-            >
-              Sign In
+        {/* Decorative Circle - slightly darker for the admin vibe */}
+        <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-slate-800 rounded-full opacity-40"></div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center md:text-left">
+            <h2 className="text-3xl font-black text-gray-900 tracking-tight">
+              Admin Dashboard Login
+            </h2>
+            <p className="text-gray-500 mt-2 font-medium">
+              Welcome back admin! Ready to manage?
+            </p>
+          </div>
+
+          <form className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={18}
+                />
+                <input
+                  type="email"
+                  value={loginInfo.email}
+                  onChange={(e) =>
+                    setLoginInfo({ ...loginInfo, email: e.target.value })
+                  }
+                  placeholder="name.user@email.com"
+                  className="w-full pl-12 pr-4 py-4 bg-white border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 shadow-sm transition"
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+                Password
+              </label>
+              <div className="relative">
+                <Lock
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  size={18}
+                />
+                <input
+                  type="password"
+                  value={loginInfo.password}
+                  onChange={(e) =>
+                    setLoginInfo({ ...loginInfo, password: e.target.value })
+                  }
+                  placeholder="••••••••"
+                  className="w-full pl-12 pr-4 py-4 bg-white border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 shadow-sm transition"
+                />
+              </div>
+            </div>
+            <button className="w-full cursor-pointer bg-teal-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-teal-100 hover:bg-teal-700 transition">
+              Login to Dashboard
             </button>
           </form>
         </div>
