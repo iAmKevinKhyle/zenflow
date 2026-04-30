@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Other Components
 import NotFound from "./NotFound";
@@ -33,10 +33,11 @@ import UsersPage from "./pages/admin/UsersPage";
 import RevenuePage from "./pages/admin/RevenuePage";
 import VerifyTherapists from "./pages/admin/VerifyTherapists";
 import ApplicationsPage from "./pages/admin/ApplicationsPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true); 
-  const [userRole, setUserRole] = useState('Admin');
+  const { isLoggedIn, userRole } = useAuth(); 
 
   return (
     <Router>
@@ -50,32 +51,38 @@ function App() {
           <Route path="/about" element={<About />} />
 
           {/* Customers (logged in required to access)*/}
-          <Route path="/catalog" element={<Catalog />} />
-          <Route path="/therapist/:id" element={<TherapistDetails />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/success" element={<Success />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/booking/:id" element={<BookingDetails />} />
+          <Route element={<ProtectedRoute allowedRole={'customer'} />}>
+            <Route path="/catalog" element={<Catalog />} />
+            <Route path="/therapist/:id" element={<TherapistDetails />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/success" element={<Success />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/booking/:id" element={<BookingDetails />} />
+          </Route>
 
           {/* Therapist Auth (Public routes) */}
           <Route path="/join/therapist" element={<AuthTherapist />} />
 
           {/* Therapist */}
-          <Route path="/therapist/dashboard" element={<TherapistDashboard />} />
-          <Route path="/therapist/profile" element={<TherapistProfile />} />
-          <Route path="/therapist/earnings" element={<Earnings />} />
-          <Route path="/therapist/schedules" element={<Schedule />} />
+          <Route element={<ProtectedRoute allowedRole={'therapist'} />}>
+            <Route path="/therapist/dashboard" element={<TherapistDashboard />} />
+            <Route path="/therapist/profile" element={<TherapistProfile />} />
+            <Route path="/therapist/earnings" element={<Earnings />} />
+            <Route path="/therapist/schedules" element={<Schedule />} />
+          </Route>
 
           {/* Admin Login Page */}
           <Route path="/auth/admin" element={<Auth />} />
 
           {/* Admin routes */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<UsersPage />} />
-          <Route path="/admin/earnings" element={<RevenuePage />} />
-          <Route path="/admin/applications" element={<ApplicationsPage />} />
-          <Route path="/admin/verify" element={<VerifyTherapists />} />
+          <Route element={<ProtectedRoute allowedRole={'admin'} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<UsersPage />} />
+            <Route path="/admin/earnings" element={<RevenuePage />} />
+            <Route path="/admin/applications" element={<ApplicationsPage />} />
+            <Route path="/admin/verify" element={<VerifyTherapists />} />
+          </Route>
 
           {/* Not Found */}
           <Route path="*" element={<NotFound />} />

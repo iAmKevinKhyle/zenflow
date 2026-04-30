@@ -1,19 +1,52 @@
 import { useState } from "react";
-import { Mail, Lock, ArrowRight, CheckCircle2, ShieldCheck, Activity } from "lucide-react";
-import { Link } from "react-router-dom";
+import {
+  Mail,
+  Lock,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Activity,
+  AlertCircle,
+  EyeOff,
+  Eye,
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/zenflow-transparent.svg";
+import { login } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
 
 const Auth = () => {
   const [loginInfo, setLoginInfo] = useState({
     email: "",
     password: "",
   });
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const { loginContext } = useAuth();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log(loginInfo);
+    try {
+      const data = await login(loginInfo.email, loginInfo.password);
+
+      console.log(data);
+
+      // Verification logic: Ensure only admins get in
+      if (data.user.role === "admin") {
+        loginContext(data.user, data.token);
+        navigate("/admin/dashboard");
+      } else {
+        localStorage.clear();
+        setError("Unauthorized: You do not have admin privileges.");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Login failed. Please try again.",
+      );
+    }
   };
 
   return (
@@ -69,7 +102,16 @@ const Auth = () => {
             </p>
           </div>
 
-          <form className="space-y-4">
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            {error && (
+              <div className="flex items-center gap-3 p-4 text-sm text-red-800 border border-red-100 rounded-xl bg-red-50 animate-in fade-in zoom-in duration-200">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <span className="font-semibold">Access Denied:</span> {error}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-1">
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Email Address
@@ -94,23 +136,39 @@ const Auth = () => {
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
                 Password
               </label>
+
               <div className="relative">
+                {/* Lock Icon */}
                 <Lock
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                   size={18}
                 />
+
+                {/* Input */}
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={loginInfo.password}
                   onChange={(e) =>
                     setLoginInfo({ ...loginInfo, password: e.target.value })
                   }
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-4 py-4 bg-white border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 shadow-sm transition"
+                  className="w-full pl-12 pr-12 py-4 bg-white border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 shadow-sm transition"
                 />
+
+                {/* Eye Icon */}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
-            <button className="w-full cursor-pointer bg-teal-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-teal-100 hover:bg-teal-700 transition">
+            <button
+              type="submit"
+              className="w-full cursor-pointer bg-teal-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-teal-100 hover:bg-teal-700 transition"
+            >
               Login to Dashboard
             </button>
           </form>

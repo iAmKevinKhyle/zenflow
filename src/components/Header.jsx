@@ -3,30 +3,30 @@ import { Link } from 'react-router-dom';
 import { Menu, X, User, LogOut, Settings } from 'lucide-react';
 import logo from "../assets/zenflow.svg";
 
-const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
+const Header = ({ isLoggedIn = false, userRole = 'customer' }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   // Helper to determine the dashboard path based on role
   const getDashboardPath = () => {
-    if (userRole === "Therapist") return "/therapist/dashboard";
-    if (userRole === "Admin") return "/admin/dashboard";
+    if (userRole === "therapist") return "/therapist/dashboard";
+    if (userRole === "admin") return "/admin/dashboard";
     return "/dashboard";
   };
 
   const navLinks = {
-    Public: [
+    public: [
       { name: "Home", path: "/" },
       { name: "About Us", path: "/about" },
     ],
-    Customer: [
+    customer: [
       { name: "Find Therapists", path: "/catalog" },
     ],
-    Therapist: [
+    therapist: [
       { name: "Schedule", path: "/therapist/schedules" },
       { name: "Earnings", path: "/therapist/earnings" },
       { name: "Profile", path: "/therapist/profile" },
     ],
-    Admin: [
+    admin: [
       { name: "Users", path: "/admin/users" },
       { name: "Verify Therapists", path: "/admin/applications" },
       { name: "Revenue", path: "/admin/earnings" },
@@ -35,11 +35,11 @@ const Header = ({ isLoggedIn = false, userRole = 'Customer' }) => {
 
   const currentLinks = () => {
     if (!isLoggedIn) {
-      return navLinks['Public'];
+      return navLinks['public'];
     }
 
-    if (isLoggedIn && userRole === "Customer") {
-      return [...navLinks['Public'], ...navLinks[userRole]]
+    if (isLoggedIn && userRole === "customer") {
+      return [...navLinks['public'], ...navLinks[userRole]]
     }
 
     return navLinks[userRole] || navLinks.Public

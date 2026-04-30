@@ -1,7 +1,7 @@
 import { Globe, MessageCircle, Share2, Mail, Phone, Terminal, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const Footer = ({ userRole = 'Customer' }) => {
+const Footer = ({ userRole = 'customer' }) => {
   const currentYear = new Date().getFullYear();
 
   // 1. THE RICH CUSTOMER FOOTER
@@ -92,7 +92,7 @@ const Footer = ({ userRole = 'Customer' }) => {
           <span className="text-gray-300">API: Online</span>
         </div>
         
-        {userRole === 'Admin' && (
+        {userRole === 'admin' && (
           <div className="flex items-center gap-1.5 text-orange-400">
             <Terminal size={12} />
             <span>Debug Mode</span>
@@ -104,7 +104,7 @@ const Footer = ({ userRole = 'Customer' }) => {
     </footer>
   );
 
-  return userRole === 'Customer' ? <CustomerFooter /> : <DashboardFooter />;
+  return userRole === 'customer' ? <CustomerFooter /> : <DashboardFooter />;
 };
 
 export default Footer;
