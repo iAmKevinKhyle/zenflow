@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleSlash2 } from "lucide-react";
 
 const DataTable = ({
   columns = [],
@@ -47,7 +47,15 @@ const DataTable = ({
                   colSpan={columns.length}
                   className="text-center py-10 text-gray-400"
                 >
-                  No data found
+                  <div className="text-center bg-white rounded-3xl">
+                    <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
+                      <CircleSlash2 size={40} />
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900">
+                      No data found.
+                    </h3>
+                    <p className="text-gray-500">it's a little lonely here!</p>
+                  </div>
                 </td>
               </tr>
             ) : (

@@ -1,8 +1,13 @@
 import api from "../api/axios";
 
-export const fetchUsers = async (page = 1, role = "all", search = "") => {
+export const fetchUsers = async ({
+  page = 1,
+  role = "all",
+  search = "",
+  status = "",
+}) => {
   const res = await api.get(
-    `/users?${role === "all" ? "" : `role=${role}&`}page=${page}${search.length > 0 ? `&search=${search}` : ""}`,
+    `/users?${role === "all" ? "" : `role=${role}&`}page=${page}${search.length > 0 ? `&search=${search}` : ""}${status.length > 0 ? `&status=${status}` : ""}`,
   );
 
   return res.data;
@@ -26,4 +31,16 @@ export const activateUser = async (id) => {
   return res.data;
 };
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+export const verifyTherapist = async (id, decision, notes = "") => {
+  try {
+    const response = await api.patch(`/admin/verify/${id}`, {
+      status: decision,
+      adminNotes: notes
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

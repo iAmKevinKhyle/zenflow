@@ -117,7 +117,7 @@ function App() {
             <Route path="/admin/earnings" element={<RevenuePage />} />
             <Route path="/admin/applications" element={<ApplicationsPage />} />
             <Route path="/admin/topup" element={<TopUpRequestsPage />} />
-            <Route path="/admin/verify" element={<VerifyTherapists />} />
+            <Route path="/admin/verify/:id" element={<VerifyTherapists />} />
           </Route>
 
           {/* Not Found */}

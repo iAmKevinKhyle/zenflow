@@ -50,7 +50,11 @@ const UsersPage = () => {
 
   useEffect(() => {
     const loadData = async () => {
-      const res = await fetchUsers(pagination.page, filterRole, search);
+      const res = await fetchUsers({
+        page: pagination.page,
+        role: filterRole,
+        search: search,
+      });
 
       setUsers(res.data);
       setPagination(res.pagination);
@@ -81,7 +85,7 @@ const UsersPage = () => {
       render: (user) => (
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center text-teal-600 font-bold">
-            {`${user?.firstName?.charAt(0) || "N"}${user?.lastName?.charAt(0) || "N"}`}
+            {`${user?.firstName?.charAt(0) || "?"}${user?.lastName?.charAt(0) || "?"}`}
           </div>
           <div>
             <p className="font-bold text-gray-900">{`${user?.firstName || "No Name"} ${user?.lastName || ""}`}</p>

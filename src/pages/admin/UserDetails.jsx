@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   AlertTriangle,
   Clock,
+  Frown,
+  Loader,
 } from "lucide-react";
 import api, { baseURL } from "../../api/axios";
 import { fetchUser } from "../../services/userService";
@@ -33,9 +35,33 @@ const UserDetails = () => {
     loadData();
   }, [id]);
 
-  if (loading)
-    return <div className="p-8 text-slate-400">Loading user profile...</div>;
-  if (!userData) return <div className="p-8 text-red-500">User not found.</div>;
+  if (loading) {
+    return (
+      <div className="text-center py-20 bg-white rounded-3xl">
+        <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300 animate-spin">
+          <Loader size={40} />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900">Loading..</h3>
+        <p className="text-gray-500">
+          Something is out there, give me time to find it.
+        </p>
+      </div>
+    );
+  } 
+
+  if (!userData) {
+    return (
+      <div className="text-center py-20 bg-white rounded-3xl">
+        <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
+          <Frown size={40} />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900">No user found.</h3>
+        <p className="text-gray-500">
+          Aliens are real i just can't find them, but they are definitely out there.
+        </p>
+      </div>
+    );
+  }
 
   const statusColors = {
     active: "bg-emerald-50 text-emerald-700 border-emerald-100",
