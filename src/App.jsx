@@ -36,6 +36,8 @@ import ApplicationsPage from "./pages/admin/ApplicationsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import PublicRoute from "./components/PublicRoute";
+import TopUpRequestsPage from "./pages/admin/TopUpRequestsPage";
+import UserDetails from "./pages/admin/UserDetails";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
@@ -46,7 +48,6 @@ function App() {
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
           {/* Public Routes (Doesn't required login to access) */}
-          <Route path="/" element={<LandingPage />} />
           <Route
             path="/login"
             element={
@@ -63,6 +64,7 @@ function App() {
               </PublicRoute>
             }
           />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/about" element={<About />} />
 
           {/* Customers (logged in required to access)*/}
@@ -111,8 +113,10 @@ function App() {
           <Route element={<ProtectedRoute allowedRole={"admin"} />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<UsersPage />} />
+            <Route path="/admin/:id/details" element={<UserDetails />} />
             <Route path="/admin/earnings" element={<RevenuePage />} />
             <Route path="/admin/applications" element={<ApplicationsPage />} />
+            <Route path="/admin/topup" element={<TopUpRequestsPage />} />
             <Route path="/admin/verify" element={<VerifyTherapists />} />
           </Route>
 

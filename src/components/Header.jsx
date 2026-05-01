@@ -31,7 +31,8 @@ const Header = ({ isLoggedIn = false, userRole = "customer" }) => {
     ],
     admin: [
       { name: "Users", path: "/admin/users" },
-      { name: "Verify Therapists", path: "/admin/applications" },
+      { name: "Verify", path: "/admin/applications" },
+      { name: "Top up", path: "/admin/topup" },
       { name: "Revenue", path: "/admin/earnings" },
     ],
   };
