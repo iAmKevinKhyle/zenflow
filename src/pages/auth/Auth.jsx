@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Mail,
   Lock,
@@ -24,15 +24,13 @@ const Auth = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const { loginContext } = useAuth();
+  const { loginContext, isLoggedIn } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       const data = await login(loginInfo.email, loginInfo.password);
-
-      console.log(data);
 
       // Verification logic: Ensure only admins get in
       if (data.user.role === "admin") {

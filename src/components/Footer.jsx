@@ -104,7 +104,7 @@ const Footer = ({ userRole = 'customer' }) => {
     </footer>
   );
 
-  return userRole === 'customer' ? <CustomerFooter /> : <DashboardFooter />;
+  return ['admin', 'therapsit'].includes(userRole) ? <DashboardFooter /> : <CustomerFooter />;
 };
 
 export default Footer;

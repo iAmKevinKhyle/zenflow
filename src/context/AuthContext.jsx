@@ -5,7 +5,6 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     try {
@@ -14,7 +13,6 @@ export const AuthProvider = ({ children }) => {
 
       if (storedUser && token) {
         setUser(storedUser);
-        setIsLoggedIn(true);
       }
     } catch (err) {
       console.error("Invalid user in localStorage");
@@ -27,13 +25,11 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("token", token);
     setUser(userData);
-    setIsLoggedIn(true);
   };
 
   const logout = () => {
     localStorage.clear();
     setUser(null);
-    setIsLoggedIn(false);
   };
 
   return (
@@ -43,9 +39,8 @@ export const AuthProvider = ({ children }) => {
         loginContext,
         logout,
         loading,
-        isAuthenticated: !!user,
-        isLoggedIn,
-        userRole: user?.role,
+        isLoggedIn: !!user,
+        userRole: user?.role || 'customer',
       }}
     >
       {children}
