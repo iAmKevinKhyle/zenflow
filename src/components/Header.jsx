@@ -181,7 +181,6 @@ const Header = ({ isLoggedIn = false, userRole = "customer" }) => {
 
       {showLogoutConfirm && (
         <ConfirmModal
-          open={showLogoutConfirm}
           title="Logout"
           message="Are you sure you want to log out of your account?"
           confirmText="Logout"

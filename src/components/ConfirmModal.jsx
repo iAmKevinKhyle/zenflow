@@ -1,7 +1,6 @@
-import { X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
 
 export default function ConfirmModal({
-  open,
   title = "Confirm Action",
   message = "Are you sure?",
   confirmText = "Confirm",
@@ -9,34 +8,49 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
   loading = false,
+  variant = "danger"
 }) {
-  if (!open) return null;
+  const variantStyles = {
+    danger: "bg-red-600 hover:bg-red-700 shadow-red-100",
+    primary: "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-100"
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-[360px] bg-white rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="w-full max-w-100 bg-white rounded-4xl shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b">
-          <h2 className="text-base font-semibold text-gray-800">{title}</h2>
+        <div className="flex items-center justify-between px-8 py-6 border-b border-slate-50">
+          <div className="flex items-center gap-3">
+            <div
+              className={`p-2 rounded-xl ${variant === "danger" ? "bg-red-50 text-red-600" : "bg-indigo-50 text-indigo-600"}`}
+            >
+              <AlertCircle size={20} />
+            </div>
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-widest">
+              {title}
+            </h2>
+          </div>
 
           <button
             onClick={onCancel}
-            className="text-gray-400 hover:text-gray-600"
+            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-all"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-5 py-4">
-          <p className="text-sm text-gray-500 leading-relaxed">{message}</p>
+        <div className="px-8 py-8">
+          <p className="text-sm text-slate-600 leading-relaxed font-medium">
+            {message}
+          </p>
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 px-5 py-4 bg-gray-50">
+        <div className="flex items-center justify-end gap-3 px-8 py-6 bg-slate-50/50">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm rounded-lg text-gray-600 hover:bg-gray-100 transition"
+            className="px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-700 transition-all"
           >
             {cancelText}
           </button>
@@ -44,9 +58,16 @@ export default function ConfirmModal({
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="px-4 py-2 text-sm rounded-lg bg-red-500 text-white hover:bg-red-600 transition disabled:opacity-50"
+            className={`px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-white rounded-2xl shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 ${variantStyles[variant]}`}
           >
-            {loading ? "Processing..." : confirmText}
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Processing</span>
+              </div>
+            ) : (
+              confirmText
+            )}
           </button>
         </div>
       </div>

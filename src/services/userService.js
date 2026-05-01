@@ -14,4 +14,16 @@ export const fetchUser = async (id) => {
   return res.data;
 };
 
+export const suspendUser = async (id) => {
+  const res = await api.patch(`/users/suspend/${id}`);
+
+  return res.data;
+};
+
+export const activateUser = async (id) => {
+  const res = await api.patch(`/users/activate/${id}`);
+
+  return res.data;
+};
+
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
