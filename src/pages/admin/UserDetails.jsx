@@ -13,10 +13,13 @@ import {
   Clock,
   Frown,
   Loader,
+  PhilippinePeso,
 } from "lucide-react";
 import api, { baseURL } from "../../api/axios";
 import { fetchUser } from "../../services/userService";
 import logo from "../../assets/zenflow.svg";
+import Loading from "../../components/Loading";
+import Empty from "../../components/Empty";
 
 const UserDetails = () => {
   const { id } = useParams();
@@ -25,6 +28,7 @@ const UserDetails = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true)
     const loadData = async () => {
       const res = await fetchUser(id);
 
@@ -36,31 +40,11 @@ const UserDetails = () => {
   }, [id]);
 
   if (loading) {
-    return (
-      <div className="text-center py-20 bg-white rounded-3xl">
-        <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300 animate-spin">
-          <Loader size={40} />
-        </div>
-        <h3 className="text-xl font-bold text-gray-900">Loading..</h3>
-        <p className="text-gray-500">
-          Something is out there, give me time to find it.
-        </p>
-      </div>
-    );
-  } 
+    return <Loading />;
+  }
 
   if (!userData) {
-    return (
-      <div className="text-center py-20 bg-white rounded-3xl">
-        <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-          <Frown size={40} />
-        </div>
-        <h3 className="text-xl font-bold text-gray-900">No user found.</h3>
-        <p className="text-gray-500">
-          Aliens are real i just can't find them, but they are definitely out there.
-        </p>
-      </div>
-    );
+    return <Empty />;
   }
 
   const statusColors = {
@@ -131,8 +115,9 @@ const UserDetails = () => {
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   <Wallet size={16} className="text-emerald-500" />
-                  <span className="font-bold text-slate-900">
-                    ${userData.walletBalance.toFixed(2)}
+                  <span className="font-bold text-slate-900 flex align-middle">
+                    <PhilippinePeso size={16}/>
+                    <span>{userData.walletBalance.toFixed(2)}</span>
                   </span>
                 </div>
               </div>

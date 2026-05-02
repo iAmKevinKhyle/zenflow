@@ -38,6 +38,7 @@ import { useAuth } from "./context/AuthContext";
 import PublicRoute from "./components/PublicRoute";
 import TopUpRequestsPage from "./pages/admin/TopUpRequestsPage";
 import UserDetails from "./pages/admin/UserDetails";
+import TopUpDetails from "./pages/admin/TopUpDetails";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
@@ -117,6 +118,7 @@ function App() {
             <Route path="/admin/earnings" element={<RevenuePage />} />
             <Route path="/admin/applications" element={<ApplicationsPage />} />
             <Route path="/admin/topup" element={<TopUpRequestsPage />} />
+            <Route path="/admin/topup/:id" element={<TopUpDetails />} />
             <Route path="/admin/verify/:id" element={<VerifyTherapists />} />
           </Route>
 

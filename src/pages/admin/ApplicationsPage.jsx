@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Search, CheckCircle2 } from "lucide-react";
 import { fetchUsers } from "../../services/userService";
 import ApplicationRow from "../../components/ApplicationRow";
+import Empty from "../../components/Empty";
+import Loading from "../../components/Loading";
 
 const ApplicationsPage = () => {
   const [activeTab, setActiveTab] = useState("pending");
@@ -18,6 +20,7 @@ const ApplicationsPage = () => {
   });
 
   useEffect(() => {
+    setLoading(true);
     const loadData = async () => {
       const res = await fetchUsers({
         page: pagination.page,
@@ -92,24 +95,18 @@ const ApplicationsPage = () => {
 
         {/* Application List */}
         <div className="space-y-4">
-          {applications.map((app) => (
-            <ApplicationRow key={app._id} app={app} />
-          ))}
+          {!loading ? (
+            applications.length === 0 ? (
+                  <Empty />
+            ) : (
+              applications.map((app) => (
+                <ApplicationRow key={app._id} app={app} />
+              ))
+            )
+          ) : (
+            <Loading />
+          )}
         </div>
-
-        {/* Empty State Illustration Placeholder */}
-        {applications.length === 0 && (
-          <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
-            <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-              <CheckCircle2 size={40} />
-            </div>
-            <h3 className="text-xl font-bold text-gray-900">All caught up!</h3>
-            <p className="text-gray-500">
-              There are no {activeTab} applications to review. Looks like no one
-              wants to be here.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

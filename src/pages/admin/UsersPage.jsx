@@ -22,9 +22,6 @@ import {
 import dayjs from "dayjs";
 import UserDetails from "./UserDetails";
 import { useNavigate } from "react-router-dom";
-import Skeleton from "../../components/Skeleton";
-import SkeletonText from "../../components/SkeletonText";
-import SkeletonButton from "../../components/SkeletonButton";
 import ConfirmModal from "../../components/ConfirmModal";
 import StatusModal from "../../components/StatusModal";
 
@@ -49,6 +46,7 @@ const UsersPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    setLoading(true)
     const loadData = async () => {
       const res = await fetchUsers({
         page: pagination.page,

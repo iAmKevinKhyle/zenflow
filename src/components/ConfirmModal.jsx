@@ -41,7 +41,7 @@ export default function ConfirmModal({
 
         {/* Body */}
         <div className="px-8 py-8">
-          <p className="text-sm text-slate-600 leading-relaxed font-medium">
+          <p className="text-sm text-slate-600 leading-relaxed font-medium text-center">
             {message}
           </p>
         </div>

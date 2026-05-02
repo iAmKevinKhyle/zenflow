@@ -42,5 +42,3 @@ export const verifyTherapist = async (id, decision, notes = "") => {
     throw error.response?.data || error.message;
   }
 };
-
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

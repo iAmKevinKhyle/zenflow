@@ -1,34 +1,76 @@
 import { useEffect, useState } from "react";
+import { ImageOff } from "lucide-react";
 import api from "../api/axios";
+import Skeleton from "./Skeleton";
 
-const AuthenticatedImage = ({ path, className, alt }) => {
+const AuthenticatedImage = ({ path, className = "", alt = "image" }) => {
   const [imgSrc, setImgSrc] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
+    let objectUrl = null;
+
     const fetchImage = async () => {
       try {
-        // Fetch the file as a 'blob'
-        const response = await api.get(path, { responseType: "blob" });
-        // Create a local temporary URL for the blob
-        const url = URL.createObjectURL(response.data);
-        setImgSrc(url);
+        setLoading(true);
+        setError(false);
+
+        const response = await api.get(path, {
+          responseType: "blob",
+        });
+
+        objectUrl = URL.createObjectURL(response.data);
+        setImgSrc(objectUrl);
       } catch (err) {
         console.error("Error loading image", err);
+        setError(true);
+      } finally {
+        setLoading(false);
       }
     };
 
-    if (path) fetchImage();
+    if (path) {
+      fetchImage();
+    } else {
+      setLoading(false);
+      setError(true);
+    }
 
-    // Cleanup the URL to prevent memory leaks
     return () => {
-      if (imgSrc) URL.revokeObjectURL(imgSrc);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [path]);
 
-  if (!imgSrc)
-    return <div className={`${className} bg-slate-100 animate-pulse`} />;
+  // 🔄 Loading skeleton
+  if (loading) {
+    return (
+      <Skeleton
+        className={`${className} bg-gray-100 animate-pulse rounded-xl`}
+      />
+    );
+  }
 
-  return <img src={imgSrc} className={className} alt={alt} />;
+  // ❌ Error / No image
+  if (error || !imgSrc) {
+    return (
+      <div
+        className={`${className} flex flex-col items-center justify-center text-gray-400`}
+      >
+        <ImageOff size={20} />
+        <span className="text-xs mt-1">No image found</span>
+      </div>
+    );
+  }
+
+  // ✅ Image
+  return (
+    <img
+      src={imgSrc}
+      className={`${className} object-cover rounded-xl`}
+      alt={alt}
+    />
+  );
 };
 
 export default AuthenticatedImage;

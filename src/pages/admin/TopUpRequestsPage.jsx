@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Search,
   CheckCircle,
@@ -6,55 +6,143 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
+  PhilippinePeso,
+  NotepadText,
 } from "lucide-react";
+import { getAllTopUpRequests } from "../../services/topUpServices";
+import DataTable from "../../components/DataTable";
+import { useNavigate } from "react-router-dom";
+import dayjs from "dayjs";
 
 const TopUpRequestsPage = () => {
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [requests, setRequests] = useState([]);
+  const [filterStatus, setFilterStatus] = useState("pending");
+  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState({
+    total: 1,
+    page: 1,
+    pages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  });
+  const navigate = useNavigate();
 
-  const requests = [
+  useEffect(() => {
+    setLoading(true);
+    const loadData = async () => {
+      const res = await getAllTopUpRequests({
+        page: pagination.page,
+        status: filterStatus === "all" ? "" : filterStatus,
+      });
+
+      setRequests(res.data);
+      setPagination(res.pagination);
+      setLoading(false);
+    };
+
+    loadData();
+  }, [filterStatus, pagination.page]);
+
+  const requestColumns = [
     {
-      id: "TRX-001",
-      customer: "Juan Dela Cruz",
-      amount: 500,
-      reference: "GCASH123456",
-      status: "pending",
-      date: "May 01, 2026",
-      proof: "/uploads/sample1.jpg",
+      key: "customer",
+      label: "Customer",
+      render: (req) =>
+        `${req?.customerId?.firstName} ${req?.customerId?.lastName}`,
     },
     {
-      id: "TRX-002",
-      customer: "Maria Santos",
-      amount: 1000,
-      reference: "MAYA654321",
-      status: "approved",
-      date: "Apr 30, 2026",
-      proof: "/uploads/sample2.jpg",
+      key: "amount",
+      label: "Amount",
+      render: (req) => {
+        return (
+          <div className="flex align-middle">
+            <PhilippinePeso size={16} />
+            <span>{req?.amount || "0"}</span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      label: "status",
+      render: (req) => {
+        const statusStyles = {
+          approved: "bg-green-100 text-green-700",
+          rejected: "bg-red-100 text-red-700",
+          pending: "bg-blue-100 text-blue-700",
+        };
+
+        const status = req.status?.toLowerCase();
+
+        return (
+          <span
+            className={`text-xs font-bold px-2 py-1 rounded capitalize ${
+              statusStyles[status] || "bg-gray-100 text-gray-700"
+            }`}
+          >
+            {req?.status}
+          </span>
+        );
+      },
+    },
+    {
+      key: "referenceNumber",
+      label: "Reference",
+    },
+    {
+      key: "date",
+      label: "Date",
+      render: (req) => {
+        const formatted = dayjs(req?.createdAt)?.format("MMM D, YYYY");
+
+        return formatted;
+      },
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (req) => (
+        <div className="flex justify-center gap-2">
+          <button
+            onClick={() => handleViewRequest(req._id)}
+            className="flex uppercase gap-1 cursor-pointer p-2 text-cyan-600 bg-cyan-100 hover:scale-100 scale-90 rounded-lg transition"
+            title="View Request"
+          >
+            <NotepadText size={18} />{" "}
+            <span className="text-xs">View Request</span>
+          </button>
+        </div>
+      ),
     },
   ];
 
-  const filteredRequests =
-    filterStatus === "all"
-      ? requests
-      : requests.filter((r) => r.status === filterStatus);
+  const handleViewRequest = (id) => {
+    navigate(`/admin/topup/${id}`);
+  };
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-7xl mx-auto px-6 py-12">
-
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
           <div>
-            <h1 className="text-3xl font-black text-gray-900 tracking-tight">Top-Up Requests</h1>
-            <p className="text-gray-500 font-medium">Review and manage customer wallet top-up requests.</p>
+            <h1 className="text-3xl font-black text-gray-900 tracking-tight">
+              Top-Up Requests
+            </h1>
+            <p className="text-gray-500 font-medium">
+              Review and manage customer wallet top-up requests.
+            </p>
           </div>
-          
+
           <div className="flex bg-white p-1 rounded-2xl border border-gray-200 shadow-sm">
             {["all", "pending", "approved", "rejected"].map((status) => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}
                 className={`px-6 py-2 rounded-xl text-xs capitalize font-bold transition-all ${
-                  filterStatus === status ? 'bg-teal-600 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'
+                  filterStatus === status
+                    ? "bg-teal-600 text-white shadow-md"
+                    : "text-gray-500 hover:bg-gray-50"
                 }`}
               >
                 {status}
@@ -63,106 +151,21 @@ const TopUpRequestsPage = () => {
           </div>
         </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-4 text-xs text-gray-400">Customer</th>
-                  <th className="px-6 py-4 text-xs text-gray-400">Amount</th>
-                  <th className="px-6 py-4 text-xs text-gray-400">Reference</th>
-                  <th className="px-6 py-4 text-xs text-gray-400">Status</th>
-                  <th className="px-6 py-4 text-xs text-gray-400">Date</th>
-                  <th className="px-6 py-4 text-xs text-center text-gray-400">Actions</th>
-                </tr>
-              </thead>
+        <DataTable
+          columns={requestColumns}
+          data={requests}
+          pagination={pagination}
+          onPageChange={async (page) => {
+            const res = await getAllTopUpRequests({
+              page,
+              status: filterStatus,
+            });
 
-              <tbody>
-                {filteredRequests.map((req) => (
-                  <tr key={req.id} className="border-t hover:bg-gray-50">
-                    <td className="px-6 py-5 font-medium text-gray-800">
-                      {req.customer}
-                    </td>
-
-                    <td className="px-6 py-5 font-bold text-teal-600">
-                      ₱{req.amount}
-                    </td>
-
-                    <td className="px-6 py-5 text-gray-500 text-sm">
-                      {req.reference}
-                    </td>
-
-                    <td className="px-6 py-5">
-                      <span
-                        className={`text-xs font-bold px-3 py-1 rounded-full capitalize ${
-                          req.status === "approved"
-                            ? "bg-green-100 text-green-700"
-                            : req.status === "rejected"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {req.status}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-5 text-gray-400 text-sm">
-                      {req.date}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-6 py-5">
-                      <div className="flex justify-center gap-2">
-
-                        {/* View Proof */}
-                        <button
-                          className="p-2 bg-gray-50 rounded-lg hover:bg-gray-100"
-                          title="View Proof"
-                          onClick={() => window.open(req.proof, "_blank")}
-                        >
-                          <Eye size={18} />
-                        </button>
-
-                        {/* Approve */}
-                        <button
-                          className="p-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100"
-                          title="Approve"
-                        >
-                          <CheckCircle size={18} />
-                        </button>
-
-                        {/* Reject */}
-                        <button
-                          className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100"
-                          title="Reject"
-                        >
-                          <XCircle size={18} />
-                        </button>
-
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <div className="p-5 border-t flex justify-between items-center">
-            <p className="text-xs text-gray-400">
-              Showing 1-10 of 120 requests
-            </p>
-            <div className="flex gap-2">
-              <button className="p-2 border rounded-lg">
-                <ChevronLeft size={18} />
-              </button>
-              <button className="p-2 border rounded-lg">
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          </div>
-        </div>
+            setRequests(res.data);
+            setPagination(res.pagination);
+          }}
+          loading={loading}
+        />
       </div>
     </div>
   );

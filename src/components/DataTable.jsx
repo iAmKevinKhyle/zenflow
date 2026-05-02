@@ -1,4 +1,6 @@
 import { ChevronLeft, ChevronRight, CircleSlash2 } from "lucide-react";
+import Loading from "./Loading";
+import Empty from "./Empty";
 
 const DataTable = ({
   columns = [],
@@ -36,9 +38,9 @@ const DataTable = ({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="text-center py-10 text-gray-400"
+                  className="text-center text-gray-400"
                 >
-                  Loading...
+                  <Loading />
                 </td>
               </tr>
             ) : data.length === 0 ? (
@@ -47,15 +49,7 @@ const DataTable = ({
                   colSpan={columns.length}
                   className="text-center py-10 text-gray-400"
                 >
-                  <div className="text-center bg-white rounded-3xl">
-                    <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
-                      <CircleSlash2 size={40} />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900">
-                      No data found.
-                    </h3>
-                    <p className="text-gray-500">it's a little lonely here!</p>
-                  </div>
+                  <Empty />
                 </td>
               </tr>
             ) : (
