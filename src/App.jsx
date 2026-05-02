@@ -38,68 +38,35 @@ import PublicRoute from "./components/PublicRoute";
 import TopUpRequestsPage from "./pages/admin/TopUpRequestsPage";
 import UserDetails from "./pages/admin/UserDetails";
 import TopUpDetails from "./pages/admin/TopUpDetails";
+import { isMaintenanceMode } from "./services/adminService";
+import MaintenancePage from "./components/MaintenancePage";
+import MaintenanceGuard from "./components/MaintenanceGuard";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
+  const [isMaintenance, setIsMaintenance] = useState(false);
+
+  // todo: fix maintenance mode
+
+  useEffect(() => {
+    const checkStatus = async () => {
+      try {
+        const res = await isMaintenanceMode();
+
+        setIsMaintenance(res.maintenanceMode);
+      } catch (err) {
+        console.error("Status check failed");
+      }
+    };
+    checkStatus();
+  }, []);
 
   return (
     <Router>
       <ScrollToTop />
       <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
         <Routes>
-          {/* Public Routes (Doesn't required login to access) */}
-          <Route
-            path="/login"
-            element={
-              <PublicRoute>
-                <LoginCustomer />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <PublicRoute>
-                <RegisterCustomer />
-              </PublicRoute>
-            }
-          />
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/about" element={<About />} />
-
-          {/* Customers (logged in required to access)*/}
-          <Route element={<ProtectedRoute allowedRole={"customer"} />}>
-            <Route path="/catalog" element={<Catalog />} />
-            <Route path="/therapist/:id" element={<TherapistDetails />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/success" element={<Success />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/booking/:id" element={<BookingDetails />} />
-          </Route>
-
-          {/* Therapist Auth (Public routes) */}
-          <Route
-            path="/join/therapist"
-            element={
-              <PublicRoute>
-                <AuthTherapist />
-              </PublicRoute>
-            }
-          />
-
-          {/* Therapist */}
-          <Route element={<ProtectedRoute allowedRole={"therapist"} />}>
-            <Route
-              path="/therapist/dashboard"
-              element={<TherapistDashboard />}
-            />
-            <Route path="/therapist/profile" element={<TherapistProfile />} />
-            <Route path="/therapist/earnings" element={<Earnings />} />
-            <Route path="/therapist/schedules" element={<Schedule />} />
-          </Route>
-
-          {/* Admin Login Page */}
+          <Route path="/maintenance" element={<MaintenancePage />} />
           <Route
             path="/auth/admin"
             element={
@@ -109,16 +76,80 @@ function App() {
             }
           />
 
-          {/* Admin routes */}
-          <Route element={<ProtectedRoute allowedRole={"admin"} />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<UsersPage />} />
-            <Route path="/admin/:id/details" element={<UserDetails />} />
-            <Route path="/admin/earnings" element={<AdminDashboard />} />
-            <Route path="/admin/applications" element={<ApplicationsPage />} />
-            <Route path="/admin/topup" element={<TopUpRequestsPage />} />
-            <Route path="/admin/topup/:id" element={<TopUpDetails />} />
-            <Route path="/admin/verify/:id" element={<VerifyTherapists />} />
+          <Route
+            element={
+              <MaintenanceGuard
+                isMaintenance={isMaintenance}
+                userRole={userRole}
+              />
+            }
+          >
+            {/* Public Routes (Doesn't required login to access) */}
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <LoginCustomer />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicRoute>
+                  <RegisterCustomer />
+                </PublicRoute>
+              }
+            />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<About />} />
+
+            {/* Customers (logged in required to access)*/}
+            <Route element={<ProtectedRoute allowedRole={"customer"} />}>
+              <Route path="/catalog" element={<Catalog />} />
+              <Route path="/therapist/:id" element={<TherapistDetails />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/success" element={<Success />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/booking/:id" element={<BookingDetails />} />
+            </Route>
+
+            {/* Therapist Auth (Public routes) */}
+            <Route
+              path="/join/therapist"
+              element={
+                <PublicRoute>
+                  <AuthTherapist />
+                </PublicRoute>
+              }
+            />
+
+            {/* Therapist */}
+            <Route element={<ProtectedRoute allowedRole={"therapist"} />}>
+              <Route
+                path="/therapist/dashboard"
+                element={<TherapistDashboard />}
+              />
+              <Route path="/therapist/profile" element={<TherapistProfile />} />
+              <Route path="/therapist/earnings" element={<Earnings />} />
+              <Route path="/therapist/schedules" element={<Schedule />} />
+            </Route>
+
+            {/* Admin routes */}
+            <Route element={<ProtectedRoute allowedRole={"admin"} />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<UsersPage />} />
+              <Route path="/admin/:id/details" element={<UserDetails />} />
+              <Route path="/admin/earnings" element={<AdminDashboard />} />
+              <Route
+                path="/admin/applications"
+                element={<ApplicationsPage />}
+              />
+              <Route path="/admin/topup" element={<TopUpRequestsPage />} />
+              <Route path="/admin/topup/:id" element={<TopUpDetails />} />
+              <Route path="/admin/verify/:id" element={<VerifyTherapists />} />
+            </Route>
           </Route>
 
           {/* Not Found */}

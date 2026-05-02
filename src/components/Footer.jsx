@@ -20,6 +20,8 @@ const Footer = ({ userRole = "customer" }) => {
   }, []);
 
   const fetchMode = async () => {
+    if (userRole !== "admin") return;
+    
     try {
       const response = await isMaintenanceMode();
 

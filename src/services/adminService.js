@@ -101,7 +101,7 @@ export const toggleMaintenanceMode = async (isEnabled, message = "") => {
 
 export const isMaintenanceMode = async () => {
   try {
-    const response = await api.get("/admin/maintenance");
+    const response = await api.get("/public/maintenance");
 
     return response.data;
   } catch (error) {

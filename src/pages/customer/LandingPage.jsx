@@ -1,14 +1,36 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Sparkles, Calendar, ShieldCheck, CreditCard } from "lucide-react";
 import TherapistCard from "../../components/TherapistCard";
 
 // Mock Data
-import { TOP_THERAPISTS } from "../../data/data";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { Link } from "react-router-dom";
+import Loading from "../../components/Loading";
+import { fetchTopTherapist } from "../../services/customerService";
 
 const LandingPage = () => {
+  const [therapists, setTherapists] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadTherapists = async () => {
+      try {
+        const data = await fetchTopTherapist();
+
+        setTherapists(data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadTherapists();
+  }, []);
+
+  if (loading) return <Loading />;
+
   return (
     <div className="bg-white">
       {/* 1. HERO SECTION */}
@@ -29,19 +51,22 @@ const LandingPage = () => {
               traffic, no waiting—just pure bliss at home.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Link to={"/catalog"} className="bg-teal-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-teal-700 shadow-xl shadow-teal-100 transition">
+              <Link
+                to={"/catalog"}
+                className="bg-teal-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-teal-700 shadow-xl shadow-teal-100 transition"
+              >
                 Book a Session
               </Link>
-              <Link to={"/services"} className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-200 transition">
+              {/* <Link to={"/services"} className="bg-white border-2 border-gray-200 text-gray-700 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-200 transition">
                 View All Services
-              </Link>
+              </Link> */}
             </div>
           </div>
 
           <div className="flex-1 relative">
             <div className="absolute -inset-4 bg-teal-200 blur-3xl opacity-20 rounded-full"></div>
             <img
-              src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800"
+              src="/cover.png"
               alt="Relaxation"
               className="rounded-[2.5rem] shadow-2xl relative z-10 border-8 border-white"
             />
@@ -97,14 +122,17 @@ const LandingPage = () => {
                 The most requested specialists this month.
               </p>
             </div>
-            <Link to={"/catalog"} className="text-teal-600 font-bold hover:underline">
+            <Link
+              to={"/catalog"}
+              className="text-teal-600 font-bold hover:underline"
+            >
               See all →
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {TOP_THERAPISTS.map((therapist) => (
-              <TherapistCard key={therapist.id} therapist={therapist} />
+            {therapists.map((therapist) => (
+              <TherapistCard key={therapist._id} therapist={therapist} />
             ))}
           </div>
         </div>

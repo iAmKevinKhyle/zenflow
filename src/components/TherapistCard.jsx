@@ -1,52 +1,92 @@
-import { Star, MapPin, Clock } from 'lucide-react';
-import { useState } from 'react';
-
-import logo from '../assets/zenflow.svg';
-import { Link } from 'react-router-dom';
+import { Star, MapPin, Clock, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import AuthenticatedImage from "../components/AuthenticatedImage";
+import { baseURL } from "../api/axios";
+import logo from "../assets/zenflow.svg";
 
 const TherapistCard = ({ therapist }) => {
-  const [imgSrc, setImgSrc] = useState(therapist.image || logo);
+  // Extracting data from the populated schema
+  const { userId, specialties, experience, ratingAverage, _id } = therapist;
+
+  // Handling the possibility of multiple specialties
+  const primarySpecialty = specialties?.[0] || "General Practice";
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-teal-50 overflow-hidden group">
+    <div className="bg-white rounded-[32px] shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-300 border border-slate-100 overflow-hidden group">
       {/* Image Section */}
-      <div className="relative h-48 bg-gray-200">
-        <img 
-          src={imgSrc} 
-          alt={therapist.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          onError={() => setImgSrc(logo)}
+      <div className="relative h-56 bg-slate-100 overflow-hidden">
+        <img
+          src={`${baseURL}/public/avatar/${userId?.profileUrl?.split("/").pop()}`}
+          alt={`${userId?.firstName} ${userId?.lastName}`}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          onError={(e) => {
+            e.target.src = logo;
+            e.target.onerror = null;
+          }}
         />
-        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1 text-sm font-bold text-teal-700">
-          <Star size={14} className="fill-teal-700" />
-          {therapist.rating}
+
+        {/* Floating Badges */}
+        <div className="absolute top-4 left-4">
+          {therapist.isVerified && (
+            <div className="bg-white/90 backdrop-blur-md p-2 rounded-xl text-indigo-600 shadow-sm border border-white">
+              <ShieldCheck size={18} />
+            </div>
+          )}
+        </div>
+
+        <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-2xl flex items-center gap-1.5 text-sm font-black text-slate-900 shadow-sm border border-white">
+          <Star
+            size={14}
+            className="fill-amber-400 text-amber-400 border-none"
+          />
+          {ratingAverage.toFixed(1)}
         </div>
       </div>
 
       {/* Content Section */}
-      <div className="p-5">
-        <div className="mb-1">
-          <h3 className="text-lg font-bold text-gray-800">{therapist.name}</h3>
-          <p className="text-teal-600 text-sm font-medium">{therapist.specialty}</p>
+      <div className="p-6">
+        <div className="mb-4">
+          <h3 className="text-xl font-black text-slate-900 leading-tight">
+            {userId?.firstName || "No Name"} {userId?.lastName}
+          </h3>
+          <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.15em] mt-1">
+            {primarySpecialty}
+          </p>
         </div>
 
-        <div className="space-y-2 mt-4">
-          <div className="flex items-center gap-2 text-gray-500 text-sm">
-            <Clock size={16} />
-            <span>{therapist.experience} years experience</span>
+        <div className="space-y-3 mb-6">
+          <div className="flex items-center gap-3 text-slate-500">
+            <div className="p-1.5 bg-slate-50 rounded-lg">
+              <Clock size={14} className="text-slate-400" />
+            </div>
+            <span className="text-xs font-bold">
+              {experience} Years Professional Experience
+            </span>
           </div>
-          <div className="flex items-center gap-2 text-gray-500 text-sm">
-            <MapPin size={16} />
-            <span>{therapist.location}</span>
+          <div className="flex items-center gap-3 text-slate-500">
+            <div className="p-1.5 bg-slate-50 rounded-lg">
+              <MapPin size={14} className="text-slate-400" />
+            </div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-tighter">
+              {userId?.addresses?.[0]?.address || "Location on Request"}
+            </span>
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="pt-5 border-t border-slate-50 flex items-center justify-between">
           <div>
-            <span className="text-xs text-gray-400 block uppercase tracking-wider">Starting at</span>
-            <span className="text-xl font-bold text-gray-900">₱{therapist.price}</span>
+            <span className="text-[9px] text-slate-400 block font-bold uppercase tracking-widest">
+              Consultation
+            </span>
+            <span className="text-xl font-black text-slate-900">
+              ₱{therapist.price || "0.00"}
+            </span>
           </div>
-          <Link to={`/therapist/${ therapist.id }`} className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
+
+          <Link
+            to={`/therapist/${_id}`}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-indigo-100 active:scale-95"
+          >
             Book Now
           </Link>
         </div>
