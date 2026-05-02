@@ -18,7 +18,7 @@ import {
   activateUser,
   fetchUsers,
   suspendUser,
-} from "../../services/userService";
+} from "../../services/adminService";
 import dayjs from "dayjs";
 import UserDetails from "./UserDetails";
 import { useNavigate } from "react-router-dom";

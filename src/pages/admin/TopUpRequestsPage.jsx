@@ -9,7 +9,7 @@ import {
   PhilippinePeso,
   NotepadText,
 } from "lucide-react";
-import { getAllTopUpRequests } from "../../services/topUpServices";
+import { getAllTopUpRequests } from "../../services/adminService";
 import DataTable from "../../components/DataTable";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";

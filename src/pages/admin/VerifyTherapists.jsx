@@ -15,7 +15,7 @@ import {
   Phone,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { fetchUser, verifyTherapist } from "../../services/userService";
+import { fetchUser, verifyTherapist } from "../../services/adminService";
 import logo from "../../assets/zenflow.svg";
 import { baseURL } from "../../api/axios";
 import AuthenticatedImage from "../../components/AuthenticatedImage";

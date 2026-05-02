@@ -13,7 +13,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   getTopUpRequest,
   processTopUpRequest,
-} from "../../services/topUpServices";
+} from "../../services/adminService";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
 import ConfirmModal from "../../components/ConfirmModal";
 import Loading from "../../components/Loading";

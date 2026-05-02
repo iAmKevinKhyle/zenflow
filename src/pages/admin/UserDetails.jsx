@@ -16,7 +16,7 @@ import {
   PhilippinePeso,
 } from "lucide-react";
 import api, { baseURL } from "../../api/axios";
-import { fetchUser } from "../../services/userService";
+import { fetchUser } from "../../services/adminService";
 import logo from "../../assets/zenflow.svg";
 import Loading from "../../components/Loading";
 import Empty from "../../components/Empty";

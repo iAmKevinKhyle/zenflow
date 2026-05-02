@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Search, CheckCircle2 } from "lucide-react";
-import { fetchUsers } from "../../services/userService";
+import { fetchUsers } from "../../services/adminService";
 import ApplicationRow from "../../components/ApplicationRow";
 import Empty from "../../components/Empty";
 import Loading from "../../components/Loading";
