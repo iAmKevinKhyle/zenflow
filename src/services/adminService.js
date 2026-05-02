@@ -35,7 +35,7 @@ export const verifyTherapist = async (id, decision, notes = "") => {
   try {
     const response = await api.patch(`/admin/verify/${id}`, {
       status: decision,
-      adminNotes: notes
+      adminNotes: notes,
     });
     return response.data;
   } catch (error) {
@@ -70,6 +70,38 @@ export const processTopUpRequest = async (id, type) => {
     const response = await api.patch(`/admin/topup/${id}`, {
       action: type,
     });
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const getDashboardStats = async (query) => {
+  try {
+    const response = await api.get(`/admin/stats${query}`);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const toggleMaintenanceMode = async (isEnabled, message = "") => {
+  try {
+    const response = await api.patch("/admin/settings/maintenance", {
+      maintenanceMode: isEnabled,
+      message: message,
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const isMaintenanceMode = async () => {
+  try {
+    const response = await api.get("/admin/maintenance");
 
     return response.data;
   } catch (error) {

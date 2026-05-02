@@ -30,7 +30,6 @@ import AuthTherapist from "./pages/auth/AuthTherapist";
 import Auth from "./pages/auth/Auth";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import UsersPage from "./pages/admin/UsersPage";
-import RevenuePage from "./pages/admin/RevenuePage";
 import VerifyTherapists from "./pages/admin/VerifyTherapists";
 import ApplicationsPage from "./pages/admin/ApplicationsPage";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -115,7 +114,7 @@ function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<UsersPage />} />
             <Route path="/admin/:id/details" element={<UserDetails />} />
-            <Route path="/admin/earnings" element={<RevenuePage />} />
+            <Route path="/admin/earnings" element={<AdminDashboard />} />
             <Route path="/admin/applications" element={<ApplicationsPage />} />
             <Route path="/admin/topup" element={<TopUpRequestsPage />} />
             <Route path="/admin/topup/:id" element={<TopUpDetails />} />

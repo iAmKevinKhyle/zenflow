@@ -117,7 +117,7 @@ const DecisionModal = ({
                 : "bg-red-600 shadow-red-100"
             }`}
           >
-            {loading ? "Processing..." : `Confirm ${type}`}
+            {loading ? "Processing..." : `Confirm`}
           </button>
         </div>
       </div>
