@@ -24,7 +24,7 @@ export const registerTherapist = async (therapistData) => {
 
 export const getTherapistProfile = async () => {
   try {
-    const response = await api.get('/therapist/profile');
+    const response = await api.get("/therapist/profile");
 
     return response.data; // Expecting { success: true, data: { firstName, bio, ... } }
   } catch (error) {
@@ -34,11 +34,62 @@ export const getTherapistProfile = async () => {
 
 export const updateTherapistProfile = async (profileData) => {
   try {
-    const response = await api.patch('/therapist/profile', profileData);
+    const response = await api.patch("/therapist/profile", profileData);
 
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed to update profile" };
+  }
+};
+
+export const getDashboardStats = async () => {
+  try {
+    const response = await api.get("/therapist/stats");
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to get stats" };
+  }
+};
+
+export const getAllAppointments = async () => {
+  try {
+    const response = await api.get("/therapist/bookings/upcoming");
+    return response.data; // { success: true, data: [...] }
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to fetch bookings" };
+  }
+};
+
+export const updateBookingStatus = async (bookingId, status) => {
+  try {
+    const response = await api.patch(
+      `/therapist/bookings/${bookingId}/${status}`,
+    );
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to update booking" };
+  }
+};
+
+export const toggleOnlineStatus = async (isOnline) => {
+  try {
+    const response = await api.patch("/therapist/profile", {
+      isAcceptingBookings: isOnline,
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to update status" };
+  }
+};
+
+export const requestWithdrawal = async (withdrawalData) => {
+  try {
+    const response = await api.post("/therapist/withdraw", withdrawalData);
+    
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to update status" };
   }
 };
 

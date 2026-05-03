@@ -65,7 +65,7 @@ const TherapistProfile = () => {
             governmentIdUrl: result.data.governmentIdUrl,
             licenseUrl: result.data.licenseUrl,
             isVerified: result.data.isVerified,
-          });
+          });          
         }
       } catch (error) {
         console.error("Profile Load Error:", error);
