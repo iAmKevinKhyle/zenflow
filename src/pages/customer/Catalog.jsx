@@ -4,7 +4,7 @@ import { Filter, Search, SlidersHorizontal } from "lucide-react";
 import TherapistCard from "../../components/TherapistCard";
 
 import { SPECIALTIES } from "../../data/data";
-import { getAllTherapistByParams } from "../../services/therapist.services";
+import { getAllTherapistByParams } from "../../services/therapistServices";
 
 const Catalog = () => {
   // Filters & Pagination State

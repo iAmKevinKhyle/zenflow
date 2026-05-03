@@ -12,7 +12,7 @@ import {
 import NotFound from "../../NotFound";
 import logo from "../../assets/zenflow.svg";
 
-import { getTherapistById } from "../../services/therapist.services";
+import { getTherapistById } from "../../services/therapistServices";
 
 const TherapistDetails = () => {
   const { id } = useParams();
