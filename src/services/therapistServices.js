@@ -22,5 +22,25 @@ export const registerTherapist = async (therapistData) => {
   }
 };
 
+export const getTherapistProfile = async () => {
+  try {
+    const response = await api.get('/therapist/profile');
+
+    return response.data; // Expecting { success: true, data: { firstName, bio, ... } }
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to load profile" };
+  }
+};
+
+export const updateTherapistProfile = async (profileData) => {
+  try {
+    const response = await api.patch('/therapist/profile', profileData);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed to update profile" };
+  }
+};
+
 export const getAllTherapistByParams = () => {};
 export const getTherapistById = () => {};

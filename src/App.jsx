@@ -41,6 +41,7 @@ import TopUpDetails from "./pages/admin/TopUpDetails";
 import { isMaintenanceMode } from "./services/adminService";
 import MaintenancePage from "./components/MaintenancePage";
 import MaintenanceGuard from "./components/MaintenanceGuard";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
@@ -155,6 +156,7 @@ function App() {
           {/* Not Found */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <Toaster position="bottom-right" reverseOrder={false} />
       </MainLayout>
     </Router>
   );
