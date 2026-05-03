@@ -17,34 +17,12 @@ import {
   updateTherapistProfile,
 } from "../../services/therapistServices";
 import { toast } from "react-hot-toast";
+import DocumentVault from "./DocumentVault";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const DAYS = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-  ];
-  const TIME_SLOTS = [
-    "09:00",
-    "10:00",
-    "11:00",
-    "12:00",
-    "13:00",
-    "14:00",
-    "15:00",
-    "16:00",
-    "17:00",
-    "18:00",
-    "19:00",
-    "20:00",
-  ];
   const [profileData, setProfileData] = useState({
     // From User Schema
     firstName: "",
@@ -57,6 +35,9 @@ const TherapistProfile = () => {
     experience: 0,
     specialties: [], // Array of { name, price }
     isAcceptingBookings: false,
+    governmentIdUrl: "",
+    licenseUrl: "",
+    isVerified: false
   });
   const MASTER_SPECIALTIES = [
     "Swedish Massage",
@@ -81,6 +62,9 @@ const TherapistProfile = () => {
             bio: result.data.bio || "",
             specialties: result.data.specialties || [],
             isAcceptingBookings: result.data.isAcceptingBookings || false,
+            governmentIdUrl: result.data.governmentIdUrl,
+            licenseUrl: result.data.licenseUrl,
+            isVerified: result.data.isVerified,
           });
         }
       } catch (error) {
@@ -453,6 +437,11 @@ const TherapistProfile = () => {
               )}
             </div>
           </section>
+
+          <DocumentVault
+            profileData={profileData}
+            setProfileData={setProfileData}
+          />
         </div>
       </div>
     </div>
