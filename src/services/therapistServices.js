@@ -89,7 +89,16 @@ export const requestWithdrawal = async (withdrawalData) => {
     
     return response.data;
   } catch (error) {
-    throw error.response?.data || { message: "Failed to update status" };
+    throw error.response?.data || { message: "Failed" };
+  }
+};
+
+export const getTherapistTransactions = async () => {
+  try {
+    const response = await api.get('/therapist/transactions');
+    return response.data; // { success: true, data: [...] }
+  } catch (error) {
+    throw error.response?.data || { message: "Failed" };
   }
 };
 
