@@ -20,8 +20,6 @@ const Footer = ({ userRole = "customer" }) => {
   }, []);
 
   const fetchMode = async () => {
-    if (userRole !== "admin") return;
-    
     try {
       const response = await isMaintenanceMode();
 
@@ -164,7 +162,7 @@ const Footer = ({ userRole = "customer" }) => {
     </footer>
   );
 
-  return ["admin", "therapsit"].includes(userRole) ? (
+  return ["admin", "therapist"].includes(userRole) ? (
     <DashboardFooter />
   ) : (
     <CustomerFooter />

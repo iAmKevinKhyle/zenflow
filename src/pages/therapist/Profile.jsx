@@ -1,154 +1,285 @@
-import React, { useState } from 'react';
-import { 
-  User, Camera, Award, BookOpen, 
-  Plus, Trash2, Save, CheckCircle, 
-  Map, DollarSign 
-} from 'lucide-react';
-
-import logo from "../../assets/zenflow.svg"
+import React, { useState, useEffect } from "react";
+import {
+  User,
+  Camera,
+  Award,
+  BookOpen,
+  Trash2,
+  Save,
+  DollarSign,
+  Plus,
+} from "lucide-react";
+import logo from "../../assets/zenflow.svg";
 
 const TherapistProfile = () => {
-  // Mock Initial State
-  const [profile, setProfile] = useState({
-    name: "Maria Santos",
-    bio: "Certified massage therapist with 5+ years of experience in luxury spa resorts. I specialize in pain management and deep relaxation techniques.",
-    specialties: ["Swedish", "Deep Tissue", "Prenatal"],
-    experience: "5 Years",
-    location: "Quezon City / Manila",
+  const [isSaving, setIsSaving] = useState(false);
+  const [fetching, setFetching] = useState(true);
+
+  // ALIGNED WITH MONGOOSE SCHEMA
+  const [profileData, setProfileData] = useState({
+    // From User Schema
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
+    email: "",
+
+    // From Therapist Schema
+    bio: "",
+    experience: 0,
+    specialties: [], // Array of { name, price }
+    isAcceptingBookings: false,
   });
 
-  const [services, setServices] = useState([
-    { id: 1, name: "Swedish Massage", duration: "60 mins", price: 800 },
-    { id: 2, name: "Deep Tissue", duration: "90 mins", price: 1200 },
-  ]);
+  // 1. Define a Master List of services your platform supports
+  const MASTER_SPECIALTIES = [
+    "Swedish Massage",
+    "Deep Tissue",
+    "Shiatsu",
+    "Thai Massage",
+    "Hot Stone",
+    "Prenatal Massage",
+    "Foot Reflexology",
+    "Sports Massage",
+  ];
 
-  const [isSaving, setIsSaving] = useState(false);
+  // ... inside the component
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleSave = (e) => {
+  const addSpecialty = (name) => {
+    // Prevent duplicates
+    if (profileData.specialties.some((s) => s.name === name)) return;
+
+    setProfileData((prev) => ({
+      ...prev,
+      specialties: [...prev.specialties, { name, price: 800 }], // Default platform price
+    }));
+    setIsModalOpen(false);
+  };
+
+  // Handle Input Changes for Top-Level Fields
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setProfileData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Handle Specialty Pricing Changes
+  const handlePriceChange = (index, newPrice) => {
+    const updatedSpecialties = [...profileData.specialties];
+    updatedSpecialties[index].price = Number(newPrice);
+    setProfileData({ ...profileData, specialties: updatedSpecialties });
+  };
+
+  const removeSpecialty = (index) => {
+    setProfileData({
+      ...profileData,
+      specialties: profileData.specialties.filter((_, i) => i !== index),
+    });
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
     setIsSaving(true);
+
+    // This payload is now ready for your backend
+    console.log("Payload to Backend:", profileData);
+
     setTimeout(() => setIsSaving(false), 1000);
   };
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
+        {/* Header Section */}
         <div className="flex justify-between items-end mb-8">
           <div>
-            <h1 className="text-3xl font-black text-gray-900 tracking-tight">Public Profile</h1>
-            <p className="text-gray-500">This information will be visible to potential customers.</p>
+            <h1 className="text-3xl font-black text-gray-900 tracking-tight">
+              Public Profile
+            </h1>
+            <p className="text-gray-500 font-medium">
+              Synced with your professional credentials.
+            </p>
           </div>
-          <button 
+          <button
             onClick={handleSave}
-            className="bg-teal-600 text-white px-8 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-teal-700 transition shadow-lg shadow-teal-100"
+            disabled={isSaving}
+            className="bg-teal-600 text-white px-8 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-teal-700 transition shadow-lg shadow-teal-100 disabled:opacity-50"
           >
-            {isSaving ? "Updating..." : <><Save size={18}/> Save Profile</>}
+            {isSaving ? (
+              "Updating..."
+            ) : (
+              <>
+                <Save size={18} /> Save Profile
+              </>
+            )}
           </button>
         </div>
 
         <div className="space-y-8">
-          
-          {/* 1. IDENTITY & PHOTO */}
+          {/* 1. IDENTITY & ACCOUNT (User Schema) */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
             <div className="flex flex-col md:flex-row gap-8 items-start">
               <div className="relative group">
-                <img 
-                  src={"https://images.unsplash.com/photo-1596178065887-11386141a130?w=400" || logo} 
-                  alt="Profile" 
-                  className="w-32 h-32 rounded-3xl object-cover ring-4 ring-teal-50"
-                  onError={(e) => {
-                    e.target.src = logo;
-                    e.target.onerror = null
-                  }}
-                />
-                <button className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl shadow-md text-teal-600 hover:text-teal-700 transition">
+                <div className="w-32 h-32 rounded-3xl bg-teal-50 flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
+                  <User size={48} className="text-teal-200" />
+                </div>
+                <button className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl shadow-md text-teal-600 hover:text-teal-700 transition border border-gray-50">
                   <Camera size={20} />
                 </button>
               </div>
-              
+
               <div className="flex-1 w-full space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Full Name</label>
-                    <input 
-                      type="text" 
-                      value={profile.name}
-                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition"
-                      onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">
+                      First Name
+                    </label>
+                    <input
+                      name="firstName"
+                      type="text"
+                      value={profileData.firstName}
+                      onChange={handleChange}
+                      placeholder="e.g., Maria"
+                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Service Area</label>
-                    <input 
-                      type="text" 
-                      value={profile.location}
-                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
-                      onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">
+                      Last Name
+                    </label>
+                    <input
+                      name="lastName"
+                      type="text"
+                      value={profileData.lastName}
+                      onChange={handleChange}
+                      placeholder="e.g., Santos"
+                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Professional Bio</label>
-                  <textarea 
-                    rows="3"
-                    className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none resize-none"
-                    value={profile.bio}
-                    onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                  ></textarea>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">
+                      Phone Number
+                    </label>
+                    <input
+                      name="phoneNumber"
+                      type="tel"
+                      value={profileData.phoneNumber}
+                      onChange={handleChange}
+                      placeholder="0917XXXXXXX"
+                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">
+                      Experience (Years)
+                    </label>
+                    <input
+                      name="experience"
+                      type="number"
+                      value={profileData.experience}
+                      onChange={handleChange}
+                      className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* 2. SPECIALTIES & SKILLS */}
+          {/* 2. THERAPIST DETAILS (Therapist Schema) */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-6">
-              <Award className="text-teal-600" size={20} />
-              <h2 className="text-xl font-bold text-gray-900">Expertise Tags</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">
+                  Professional Bio
+                </label>
+                <textarea
+                  name="bio"
+                  rows="4"
+                  maxLength="500"
+                  value={profileData.bio}
+                  onChange={handleChange}
+                  placeholder="Describe your expertise and style..."
+                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 resize-none font-medium text-slate-600"
+                />
+                <p className="text-[10px] text-right text-gray-400 font-bold">
+                  {profileData.bio.length}/500
+                </p>
+              </div>
             </div>
+          </section>
+
+          {/* 3. SPECIALTIES & SKILLS */}
+          <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <Award className="text-teal-600" size={20} />
+                <h2 className="text-xl font-bold text-gray-900">
+                  Expertise Tags
+                </h2>
+              </div>
+              <span className="text-[10px] font-black text-teal-600 bg-teal-50 px-2 py-1 rounded-lg uppercase">
+                {profileData.specialties.length} Active
+              </span>
+            </div>
+
             <div className="flex flex-wrap gap-2">
-              {profile.specialties.map(tag => (
-                <span key={tag} className="px-4 py-2 bg-teal-50 text-teal-700 rounded-xl text-sm font-bold flex items-center gap-2">
-                  {tag} <Trash2 size={14} className="cursor-pointer opacity-50 hover:opacity-100" />
+              {profileData.specialties.map((spec, index) => (
+                <span
+                  key={spec.name}
+                  className="group px-4 py-2 bg-slate-50 text-slate-700 border border-slate-100 rounded-xl text-sm font-bold flex items-center gap-2 transition-all hover:bg-red-50 hover:text-red-600 hover:border-red-100"
+                >
+                  {spec.name}
+                  <button onClick={() => removeSpecialty(index)}>
+                    <Trash2
+                      size={14}
+                      className="opacity-40 group-hover:opacity-100"
+                    />
+                  </button>
                 </span>
               ))}
-              <button className="px-4 py-2 border-2 border-dashed border-gray-200 text-gray-400 rounded-xl text-sm font-bold hover:border-teal-500 hover:text-teal-600 transition">
-                + Add Skill
-              </button>
-            </div>
-          </section>
 
-          {/* 3. SERVICE MENU (PRICING) */}
-          <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-3">
-                <BookOpen className="text-teal-600" size={20} />
-                <h2 className="text-xl font-bold text-gray-900">Service Menu</h2>
+              {/* Dynamic Add Button */}
+              <div className="relative">
+                <button
+                  onClick={() => setIsModalOpen(!isModalOpen)}
+                  className="px-4 py-2 border-2 border-dashed border-gray-200 text-gray-400 rounded-xl text-sm font-bold hover:border-teal-500 hover:text-teal-600 transition flex items-center gap-2"
+                >
+                  <Plus size={16} /> Add Specialty
+                </button>
+
+                {/* Simple Dropdown Selection (The "Mini Modal") */}
+                {isModalOpen && (
+                  <div className="absolute top-12 left-0 w-64 bg-white shadow-2xl rounded-2xl border border-gray-100 z-50 p-2 animate-in fade-in zoom-in-95">
+                    <p className="text-[9px] font-black text-gray-400 uppercase p-2 tracking-widest">
+                      Select Specialty
+                    </p>
+                    <div className="max-h-48 overflow-y-auto custom-scrollbar">
+                      {MASTER_SPECIALTIES.filter(
+                        (s) =>
+                          !profileData.specialties.some(
+                            (existing) => existing.name === s,
+                          ),
+                      ).map((item) => (
+                        <button
+                          key={item}
+                          onClick={() => addSpecialty(item)}
+                          className="w-full text-left px-4 py-3 text-sm font-bold text-slate-600 hover:bg-teal-50 hover:text-teal-600 rounded-xl transition"
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-              <button className="text-teal-600 font-bold text-sm">+ Add Service</button>
-            </div>
-            
-            <div className="space-y-4">
-              {services.map(service => (
-                <div key={service.id} className="flex items-center justify-between p-6 bg-gray-50 rounded-2xl border border-gray-100">
-                  <div className="flex gap-4 items-center">
-                    <div className="p-3 bg-white rounded-xl shadow-sm">
-                      <DollarSign size={20} className="text-teal-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900">{service.name}</p>
-                      <p className="text-xs text-gray-500">{service.duration}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-6">
-                    <span className="font-black text-gray-900 text-lg">₱{service.price}</span>
-                    <button className="p-2 text-gray-400 hover:text-red-500 transition"><Trash2 size={18}/></button>
-                  </div>
-                </div>
-              ))}
             </div>
           </section>
-
         </div>
       </div>
     </div>

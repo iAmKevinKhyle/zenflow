@@ -32,15 +32,17 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const userRole  = user?.role;
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        userRole: userRole,
         loginContext,
         logout,
         loading,
         isLoggedIn: !!user,
-        userRole: user?.role || 'customer',
       }}
     >
       {children}
