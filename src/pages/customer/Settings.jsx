@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   User,
   MapPin,
@@ -8,78 +8,148 @@ import {
   Trash2,
   Check,
   X,
+  AlertCircle,
+  SaveIcon,
 } from "lucide-react";
+import {
+  addNewAddress,
+  getMyProfile,
+  removeAddress,
+  setDefaultAddress,
+  updateMyProfile,
+} from "../../services/customerService";
+import AddressModal from "../../components/AddressModal";
+import Empty from "../../components/Empty";
+import ConfirmModal from "../../components/ConfirmModal";
 
 const Settings = () => {
-  // 1. Profile State
   const [profile, setProfile] = useState({
-    firstName: "Juan",
-    lastName: "Dela Cruz",
-    email: "juan.delacruz@email.com",
-    phone: "09123456789",
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneNumber: "",
   });
-
-  // 2. Addresses State
-  const [addresses, setAddresses] = useState([
-    {
-      id: 1,
-      label: "Home",
-      detail: "Unit 12A, Sun Residences, Quezon City",
-      isDefault: true,
-    },
-  ]);
-
-  // 3. Payment Methods State
-  const [payments, setPayments] = useState([
-    { id: 1, type: "COS", label: "Cash on Service", isDefault: true },
-    { id: 2, type: "Card", label: "Visa ending in 4242", isDefault: false },
-  ]);
+  const [addresses, setAddresses] = useState([]);
+  const [profileError, setProfileError] = useState("");
+  const [profileSuccess, setProfileSuccess] = useState("");
+  const [addressError, setAdressError] = useState("");
+  const [addressSuccess, setAdressSuccess] = useState("");
+  const [position, setPosition] = useState({ latitude: null, longitude: null });
+  const [error, setError] = useState(null);
 
   const [isProfileSaving, setIsProfileSaving] = useState(false);
   const [isAddressSaving, setIsAddressSaving] = useState(false);
   const [isMethodSaving, setIsMethodSaving] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [showMethodModal, setShowMethodModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [actionModalType, setActionModalType] = useState("");
+  const [loading, setLoading] = useState(true);
   const [newAddress, setNewAddress] = useState({
     label: "",
     street: "",
     barangay: "",
-    city: "Quezon City",
+    city: "",
   });
 
-  const handleSaveProfile = (e) => {
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    setLoading(true);
+    try {
+      const res = await getMyProfile();
+
+      setProfile(res.data);
+      setAddresses(res.data.addresses);
+    } catch (error) {
+      setProfileError("Failed to fetch profile");
+      setAdressError("Failed to fetch addresses");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     setIsProfileSaving(true);
-    setTimeout(() => setIsProfileSaving(false), 800); // Simulate API patch
-  };
 
-  const handleSaveAddress = (e) => {
-    e.preventDefault();
-    const details = `${newAddress.street}, ${newAddress.barangay}, ${newAddress.city}`;
-    const newData = {
-        id: Math.random(),
-        label: newAddress.label,
-        detail: details,
-        isDefault: false
+    try {
+      const res = await updateMyProfile(profile);
+
+      if (res.success) {
+        setProfileSuccess(res.message);
+      }
+    } catch (error) {
+      setProfileError(error);
+    } finally {
+      setIsProfileSaving(false);
     }
 
-    setAddresses((prev) => [...prev, newData])
-    console.log(addresses);
-
-    setIsAddressSaving(true);
     setTimeout(() => {
-      setIsAddressSaving(false);
-      setShowAddressModal(false);
-    }, 800); // Simulate API patch
+      setProfileSuccess("");
+    }, 3000);
   };
 
-  const handleSaveMethod = (e) => {
-    e.preventDefault();
-    setIsMethodSaving(true);
+  const handleSaveAddress = async (payload) => {
+    setIsAddressSaving(true);
+    try {
+      const res = await addNewAddress(payload);
+
+      if (res.success) {
+        setAddresses((prev) => [...prev, res.data]);
+        setAdressSuccess("New address has been added successfully!");
+      }
+    } catch (error) {
+      setAdressError(error);
+    } finally {
+      setIsAddressSaving(false);
+    }
+  };
+
+  const handleAdressActionClicked = (type, id) => {
+    setShowConfirmModal(true);
+    setActionModalType(type);
+    setSelectedAddressId(id);
+  };
+
+  const handleDeleteAddress = async (id) => {
+    try {
+      const result = await removeAddress(id);
+
+      if (result.success) {
+        setAdressSuccess(result.message);
+        setAddresses(result.data);
+      }
+    } catch (err) {
+      setAdressError(err.message);
+    } finally {
+      setLoading(false);
+    }
+
     setTimeout(() => {
-      setIsMethodSaving(false);
-      setShowMethodModal(false);
-    }, 800); // Simulate API patch
+      setAdressSuccess("");
+    }, 3000);
+  };
+
+  const handleDefaultAddress = async (id) => {
+    try {
+      const result = await setDefaultAddress(id);
+
+      if (result.success) {
+        setAdressSuccess(result.message);
+        setAddresses(result.data);
+      }
+    } catch (err) {
+      setAdressError(err.message);
+    } finally {
+      setLoading(false);
+    }
+
+    setTimeout(() => {
+      setAdressSuccess("");
+    }, 3000);
   };
 
   return (
@@ -92,7 +162,7 @@ const Settings = () => {
         <div className="space-y-8">
           {/* SECTION 1: PERSONAL PROFILE */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-8">
+            <div className="flex items-center gap-3 mb-4">
               <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
                 <User size={20} />
               </div>
@@ -101,9 +171,21 @@ const Settings = () => {
               </h2>
             </div>
 
+            {profileError && (
+              <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-red-600 text-sm font-bold">
+                <AlertCircle size={18} /> {profileError}
+              </div>
+            )}
+
+            {profileSuccess && (
+              <div className="bg-green-50 border border-green-100 p-4 rounded-2xl flex items-center gap-3 text-green-600 text-sm font-bold">
+                <AlertCircle size={18} /> {profileSuccess}
+              </div>
+            )}
+
             <form
               onSubmit={handleSaveProfile}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4"
             >
               <div>
                 <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
@@ -150,9 +232,9 @@ const Settings = () => {
                 </label>
                 <input
                   type="text"
-                  value={profile.phone}
+                  value={profile.phoneNumber}
                   onChange={(e) =>
-                    setProfile({ ...profile, phone: e.target.value })
+                    setProfile({ ...profile, phoneNumber: e.target.value })
                   }
                   className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
                 />
@@ -176,7 +258,7 @@ const Settings = () => {
 
           {/* SECTION 2: SERVICE ADDRESSES */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
                   <MapPin size={20} />
@@ -185,6 +267,7 @@ const Settings = () => {
                   Saved Addresses
                 </h2>
               </div>
+
               <button
                 onClick={() => setShowAddressModal(true)}
                 className="text-teal-600 font-bold text-sm flex items-center gap-1 px-2 py-0.5 rounded-2xl cursor-pointer hover:bg-gray-200 transition"
@@ -193,10 +276,22 @@ const Settings = () => {
               </button>
             </div>
 
-            <div className="space-y-4">
+            {addressError && (
+              <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-red-600 text-sm font-bold">
+                <AlertCircle size={18} /> {addressError}
+              </div>
+            )}
+
+            {addressSuccess && (
+              <div className="bg-green-50 border border-green-100 p-4 rounded-2xl flex items-center gap-3 text-green-600 text-sm font-bold">
+                <AlertCircle size={18} /> {addressSuccess}
+              </div>
+            )}
+
+            <div className="space-y-4 mt-4">
               {addresses.map((addr) => (
                 <div
-                  key={addr.id}
+                  key={addr._id}
                   className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100"
                 >
                   <div className="flex items-center gap-4">
@@ -212,155 +307,69 @@ const Settings = () => {
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-gray-500">{addr.detail}</p>
+                      <p className="text-xs text-gray-500">{addr.address}</p>
                     </div>
                   </div>
-                  <button className="p-2 text-gray-400 hover:text-red-500 transition">
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
+                  {!addr.isDefault && (
+                    <div>
+                      <button
+                        onClick={() => handleAdressActionClicked("default", addr._id)}
+                        className="p-2 text-gray-400 hover:text-blue-500 transition"
+                      >
+                        <SaveIcon size={18} />
+                      </button>
 
-          {/* SECTION 3: PAYMENT METHODS */}
-          <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex justify-between items-center mb-8">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
-                  <CreditCard size={20} />
-                </div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  Payment Methods
-                </h2>
-              </div>
-              <button className="text-teal-600 font-bold text-sm flex items-center gap-1 px-2 py-0.5 rounded-2xl cursor-pointer hover:bg-gray-200 transition">
-                <Plus size={16} /> Add Method
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {payments.map((pay) => (
-                <div
-                  key={pay.id}
-                  className={`p-6 rounded-2xl border-2 transition cursor-pointer ${pay.isDefault ? "border-teal-600 bg-teal-50/30" : "border-gray-100 bg-white"}`}
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div
-                      className={`p-2 rounded-lg ${pay.type === "COS" ? "bg-orange-100 text-orange-600" : "bg-blue-100 text-blue-600"}`}
-                    >
-                      <CreditCard size={20} />
+                      <button
+                        onClick={() => handleAdressActionClicked("remove", addr._id)}
+                        className="p-2 text-gray-400 hover:text-red-500 transition"
+                      >
+                        <Trash2 size={18} />
+                      </button>
                     </div>
-                    {pay.isDefault && (
-                      <Check size={16} className="text-teal-600" />
-                    )}
-                  </div>
-                  <p className="font-black text-gray-900">{pay.label}</p>
-                  <p className="text-[10px] text-gray-400 uppercase font-bold mt-1">
-                    {pay.type === "COS" ? "Cash on Service" : "Linked Card"}
-                  </p>
+                  )}
                 </div>
               ))}
+              {addresses.length === 0 && <Empty />}
             </div>
           </section>
         </div>
       </div>
 
       {showAddressModal && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl relative animate-in fade-in zoom-in duration-200">
-            <button
-              onClick={() => setShowAddressModal(false)}
-              className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 cursor-pointer"
-            >
-              <X size={24} />
-            </button>
+        <AddressModal
+          setShowAddressModal={setShowAddressModal}
+          handleSaveAddress={handleSaveAddress}
+          isAddressSaving={isAddressSaving}
+        />
+      )}
 
-            <h2 className="text-2xl font-black text-gray-900 mb-2">
-              Where to?
-            </h2>
-            <p className="text-sm text-gray-500 mb-8">
-              Tell us your home or hotel details.
-            </p>
+      {showConfirmModal && (
+        <ConfirmModal
+          title={`${actionModalType} address`}
+          message={`Are you sure you want to ${actionModalType === "default" ? "set change default address" : "remove this address"}?`}
+          confirmText="Yes"
+          cancelText="Cancel"
+          loading={loading}
+          onCancel={() => {
+            setActionModalType("");
+            setShowConfirmModal(false);
+            setSelectedAddressId("");
+          }}
+          onConfirm={() => {
+            if (actionModalType === "default") {
+              handleDefaultAddress(selectedAddressId);
+            }
 
-            <form className="space-y-4" onSubmit={handleSaveAddress}>
-              <div className="md:col-span-2">
-                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
-                  Label
-                </label>
-                <input
-                  required
-                  type="text"
-                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition"
-                  placeholder="e.g. Home, Hotel"
-                  value={newAddress.label || ""}
-                  onChange={(e) =>
-                    setNewAddress({
-                      ...newAddress,
-                      label: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
-                  Street / Unit / Building
-                </label>
-                <input
-                  required
-                  type="text"
-                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition"
-                  placeholder="e.g. Unit 12A, Sun Residences"
-                  value={newAddress.street || ""}
-                  onChange={(e) =>
-                    setNewAddress({ ...newAddress, street: e.target.value })
-                  }
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
-                    Barangay
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none"
-                    value={newAddress.barangay || ""}
-                    onChange={(e) =>
-                      setNewAddress({ ...newAddress, barangay: e.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
-                    City
-                  </label>
-                  <select
-                    required
-                    value={newAddress.city || ""}
-                    onChange={(e) =>
-                      setNewAddress({ ...newAddress, city: e.target.value })
-                    }
-                    className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none"
-                  >
-                    <option value="Quezon City">Quezon City</option>
-                    <option value="Makati">Makati</option>
-                    <option value="Manila">Manila</option>
-                    <option value="Pasig">Pasig</option>
-                  </select>
-                </div>
-              </div>
+            if (actionModalType === "remove") {
+              handleDeleteAddress(selectedAddressId);
+            }
 
-              <button
-                type="submit"
-                className="w-full bg-teal-600 text-white font-bold py-4 rounded-2xl shadow-xl hover:bg-teal-700 transition"
-              >
-                {isAddressSaving ? "Saving..." : "Save Service Address"}
-              </button>
-            </form>
-          </div>
-        </div>
+            setActionModalType("");
+            setShowConfirmModal(false);
+            setSelectedAddressId("");
+          }}
+          variant={actionModalType === "default" ? "primary" : "danger"}
+        />
       )}
     </div>
   );

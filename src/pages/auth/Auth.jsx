@@ -32,10 +32,8 @@ const Auth = () => {
     try {
       const data = await login(loginInfo.email, loginInfo.password);
 
-      // Verification logic: Ensure only admins get in
       if (data.user.role === "admin") {
         loginContext(data.user, data.token);
-        navigate("/admin/dashboard");
       } else {
         localStorage.clear();
         setError("Unauthorized: You do not have admin privileges.");

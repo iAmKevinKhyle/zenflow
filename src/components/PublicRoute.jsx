@@ -7,6 +7,7 @@ export default function PublicRoute({ children }) {
   if (loading) return null;
 
   if (isLoggedIn) {
+    if (userRole === "customer") return <Navigate to={`/dashboard`} replace />;
     return <Navigate to={`/${userRole}/dashboard`} replace />;
   }
 

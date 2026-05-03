@@ -1,8 +1,8 @@
 import {
   Star,
-  Settings,
   CreditCard,
   MessageSquare,
+  User2,
 } from "lucide-react";
 
 import { BOOKINGS } from "../../data/data";
@@ -25,7 +25,7 @@ const Dashboard = () => {
           </div>
           <div className="flex gap-3">
             <Link to={"/settings"} className="p-3 bg-gray-100 rounded-2xl text-gray-600 hover:bg-teal-50 hover:text-teal-600 transition">
-              <Settings size={20} />
+              <User2 size={20} />
             </Link>
             <Link to={"/catalog"} className="bg-teal-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-teal-100 hover:bg-teal-700 transition">
               Book New Session
