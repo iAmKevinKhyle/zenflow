@@ -21,6 +21,7 @@ import { toast } from "react-hot-toast";
 import DocumentVault from "./DocumentVault";
 import UploadModal from "./UploadModal";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
+import { SPECIALTIES } from "../../data/data";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
@@ -48,17 +49,6 @@ const TherapistProfile = () => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
-
-  const MASTER_SPECIALTIES = [
-    "Swedish Massage",
-    "Deep Tissue",
-    "Shiatsu",
-    "Thai Massage",
-    "Hot Stone",
-    "Prenatal Massage",
-    "Foot Reflexology",
-    "Sports Massage",
-  ];
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -369,7 +359,7 @@ const TherapistProfile = () => {
                       Select Specialty
                     </p>
                     <div className="max-h-48 overflow-y-auto custom-scrollbar">
-                      {MASTER_SPECIALTIES.filter(
+                      {SPECIALTIES.filter(
                         (s) =>
                           !profileData.specialties.some(
                             (existing) => existing.name === s,

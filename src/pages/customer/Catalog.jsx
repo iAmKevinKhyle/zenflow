@@ -2,9 +2,10 @@ import { useState, useMemo, useEffect } from "react";
 import { Filter, Search, SlidersHorizontal } from "lucide-react";
 
 import TherapistCard from "../../components/TherapistCard";
+import { fetchAllTherapist } from "../../services/customerService";
 
 import { SPECIALTIES } from "../../data/data";
-import { getAllTherapistByParams } from "../../services/therapistServices";
+// import { getAllTherapistByParams } from "../../services/therapistServices";
 
 const Catalog = () => {
   // Filters & Pagination State
@@ -20,23 +21,46 @@ const Catalog = () => {
   const [maxPrice, setMaxPrice] = useState(2500);
   const [sortBy, setSortBy] = useState("Recommended");
 
-  // The "Server Call" Effect
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      const response = await getAllTherapistByParams({
-        page: currentPage,
-        limit: 6,
-        specialty: selectedSpecialty,
-        search: searchTerm,
-        maxPrice: maxPrice,
-        sortBy: sortBy,
-      });
+      try {
+        const response = await fetchAllTherapist({
+          page: currentPage,
+          search: searchTerm,
+          specialty: selectedSpecialty === "All" ? "" : selectedSpecialty,
+          maxPrice: maxPrice,
+          sort: sortBy,
+        });
 
-      setTherapists(response.data);
-      setTotalPages(response.totalPages);
-      setTotalCount(response.totalCount);
-      setLoading(false);
+        console.log(response);
+
+        // Mapping logic to bridge the gap between backend and frontend
+        if (response.success) {
+          const normalizedData = response.data.map((profile) => ({
+            ...profile,
+            id: profile._id,
+            // Extracting user details for easier access in the Card component
+            firstName: profile.userId?.firstName || "Therapist",
+            lastName: profile.userId?.lastName || "",
+            profileUrl: profile.userId?.profileUrl,
+            email: profile.userId?.email,
+            // Finding the lowest price among specialties for the "Starting at" display
+            startingPrice:
+              profile.specialties?.length > 0
+                ? Math.min(...profile.specialties.map((s) => s.price))
+                : 0,
+          }));
+
+          setTherapists(normalizedData);
+          setTotalPages(response.pagination.pages);
+          setTotalCount(response.pagination.total);
+        }
+      } catch (error) {
+        console.error("Failed to fetch therapists:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadData();
@@ -79,7 +103,7 @@ const Catalog = () => {
               Specialty
             </div>
             <div className="flex flex-wrap md:flex-col gap-2">
-              {SPECIALTIES.map((s) => (
+              {["All", ...SPECIALTIES].map((s) => (
                 <button
                   key={s}
                   onClick={() => setSelectedSpecialty(s)}

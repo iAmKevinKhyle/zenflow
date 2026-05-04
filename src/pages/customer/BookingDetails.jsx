@@ -12,7 +12,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import logo from "../../assets/zenflow.svg";
-import { getBookingById } from "../../services/booking.services";
 import NotFound from "../../NotFound";
 import BookingDetailsSkeleton from "../../components/BookingDetailsSkeleton";
 
@@ -21,15 +20,15 @@ const BookingDetails = () => {
   const navigate = useNavigate();
   const [booking, setBooking] = useState(null);
 
-  useEffect(() => {
-    const loadData = async () => {
-      const data = await getBookingById(id);      
+  // useEffect(() => {
+  //   const loadData = async () => {
+  //     const data = await getBookingById(id);      
 
-      setBooking(data);
-    };
+  //     setBooking(data);
+  //   };
 
-    loadData();
-  }, [id]);
+  //   loadData();
+  // }, [id]);
 
   if (!booking) {
     return <BookingDetailsSkeleton />

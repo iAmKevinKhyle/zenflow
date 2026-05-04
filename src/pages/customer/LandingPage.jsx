@@ -17,8 +17,6 @@ const LandingPage = () => {
     const loadTherapists = async () => {
       try {
         const data = await fetchTopTherapist();
-        console.log(data);
-        
 
         setTherapists(data);
       } catch (err) {

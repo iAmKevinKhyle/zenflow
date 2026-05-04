@@ -11,15 +11,18 @@ export const fetchTopTherapist = async () => {
 };
 
 export const fetchAllTherapist = async ({
-  page = 1,
-  role = "therapist",
-  sort = "",
-  limit = 6,
+  page,
+  search,
+  specialty,
+  maxPrice,
+  sort,
 }) => {
   try {
-    const res = await api.get(
-      `/users?${role === "all" ? "" : `role=${role}&`}page=${page}${sort.length > 0 ? `&sort=${sort}` : ""}${limit.length > 0 ? `&limit=${limit}` : ""}`,
-    );
+    let query = `${search ? `&search=${search}` : ""}`;
+    query = `${sort ? `&sort=${sort}` : ""}`;
+    query = `${specialty ? `&specialty=${specialty}` : ""}`;
+    query = `${maxPrice ? `&maxPrice=${maxPrice}` : ""}`;
+    const res = await api.get(`/users/catalog?page=${page}${query}`);
 
     return res.data;
   } catch (error) {
@@ -67,11 +70,7 @@ export const updateMyProfile = async ({
   }
 };
 
-export const addNewAddress = async ({
-    label,
-    address,
-    coordinates
-  }) => {
+export const addNewAddress = async ({ label, address, coordinates }) => {
   try {
     const response = await api.post(`/customer/addresses`, {
       label,

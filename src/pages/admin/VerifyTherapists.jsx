@@ -115,9 +115,16 @@ const VerifyTherapists = () => {
                     key={i}
                     className="px-3 py-1 bg-slate-100 text-[9px] font-bold text-slate-500 uppercase tracking-tighter rounded-full"
                   >
-                    {s}
+                    {`[ ${s?.name} - ${s?.price} ]`}
                   </span>
                 ))}
+                {selectedTherapist?.specialties?.length <= 0 && (
+                  <span
+                    className="px-3 py-1 bg-slate-100 text-[9px] font-bold text-slate-500 uppercase tracking-tighter rounded-full"
+                  >
+                    General Practice 
+                  </span>
+                )}
               </div>
 
               <div className="space-y-3 text-left">
@@ -204,7 +211,7 @@ const VerifyTherapists = () => {
                       title={
                         selectedTherapist?.governmentIdUrl
                           ? "View Document"
-                          : "No Document"
+                          : "No Document Provided"
                       }
                       disabled={
                         selectedTherapist?.governmentIdUrl ? false : true
@@ -213,7 +220,7 @@ const VerifyTherapists = () => {
                     >
                       {selectedTherapist?.governmentIdUrl
                         ? "Verify Document"
-                        : "No Document"}{" "}
+                        : "No Document Provided"}{" "}
                       <ExternalLink size={14} />
                     </button>
                   </div>
@@ -246,7 +253,7 @@ const VerifyTherapists = () => {
                       title={
                         selectedTherapist?.governmentIdUrl
                           ? "View License"
-                          : "No License"
+                          : "No License Provided"
                       }
                       disabled={
                         selectedTherapist?.governmentIdUrl ? false : true
@@ -255,7 +262,7 @@ const VerifyTherapists = () => {
                     >
                       {selectedTherapist?.governmentIdUrl
                         ? "Verify License"
-                        : "No License"}{" "}
+                        : "No License Provided"}{" "}
                       <ExternalLink size={14} />
                     </button>
                   </div>
@@ -273,8 +280,11 @@ const VerifyTherapists = () => {
                 </button>
 
                 <button
+                  disabled={
+                    selectedTherapist?.status === "rejected" ? true : false
+                  }
                   onClick={() => setModalType("reject")}
-                  className="flex-1 py-4 bg-white border-2 border-red-50 text-red-500 rounded-[20px] font-bold text-sm hover:bg-red-50 transition active:scale-[0.98] flex items-center justify-center gap-2"
+                  className={`${selectedTherapist?.status !== "rejected" ? "hover:bg-red-700 transition active:scale-[0.98]" : "opacity-50 cursor-not-allowed"} flex-1 py-4 bg-red-600 text-white rounded-[20px] font-bold text-sm shadow-xl shadow-red-100 flex items-center justify-center gap-2`}
                 >
                   <XCircle size={20} /> Reject Application
                 </button>

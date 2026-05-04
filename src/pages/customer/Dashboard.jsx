@@ -5,7 +5,7 @@ import {
   User2,
 } from "lucide-react";
 
-import { BOOKINGS } from "../../data/data";
+// import { BOOKINGS } from "../../data/data";
 import BookingCard from "../../components/BookingCard";
 import { Link } from "react-router-dom";
 
@@ -39,9 +39,9 @@ const Dashboard = () => {
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-xl font-bold text-gray-900">My Bookings</h2>
 
-          {BOOKINGS.map((booking) => (
+          {/* {BOOKINGS.map((booking) => (
             <BookingCard key={booking.id} booking={booking} />
-          ))}
+          ))} */}
         </div>
 
         {/* Right Column: Profile Stats & Quick Actions */}
