@@ -19,9 +19,9 @@ export const fetchAllTherapist = async ({
 }) => {
   try {
     let query = `${search ? `&search=${search}` : ""}`;
-    query = `${sort ? `&sort=${sort}` : ""}`;
-    query = `${specialty ? `&specialty=${specialty}` : ""}`;
-    query = `${maxPrice ? `&maxPrice=${maxPrice}` : ""}`;
+    query += `${sort ? `&sort=${sort}` : ""}`;
+    query += `${specialty ? `&specialty=${specialty}` : ""}`;
+    query += `${maxPrice ? `&maxPrice=${maxPrice}` : ""}`;
     const res = await api.get(`/users/catalog?page=${page}${query}`);
 
     return res.data;

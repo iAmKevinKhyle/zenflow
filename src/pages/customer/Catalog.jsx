@@ -5,7 +5,6 @@ import TherapistCard from "../../components/TherapistCard";
 import { fetchAllTherapist } from "../../services/customerService";
 
 import { SPECIALTIES } from "../../data/data";
-// import { getAllTherapistByParams } from "../../services/therapistServices";
 
 const Catalog = () => {
   // Filters & Pagination State
@@ -18,8 +17,11 @@ const Catalog = () => {
   // Existing Filter States
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSpecialty, setSelectedSpecialty] = useState("All");
-  const [maxPrice, setMaxPrice] = useState(2500);
+  const [maxPrice, setMaxPrice] = useState(5000);
   const [sortBy, setSortBy] = useState("Recommended");
+
+  const maxPriceLimit = 5000
+  const maxPriceMin = 500
 
   useEffect(() => {
     const loadData = async () => {
@@ -32,8 +34,6 @@ const Catalog = () => {
           maxPrice: maxPrice,
           sort: sortBy,
         });
-
-        console.log(response);
 
         // Mapping logic to bridge the gap between backend and frontend
         if (response.success) {
@@ -127,16 +127,16 @@ const Catalog = () => {
             </div>
             <input
               type="range"
-              min="600"
-              max="2500"
+              min={maxPriceMin}
+              max={maxPriceLimit}
               step="100"
               value={maxPrice}
               onChange={(e) => setMaxPrice(parseInt(e.target.value))}
               className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
             />
             <div className="flex justify-between text-[10px] font-bold text-gray-400 mt-2 uppercase">
-              <span>₱600</span>
-              <span>₱2500</span>
+              <span>₱{maxPriceMin}</span>
+              <span>₱{maxPriceLimit}</span>
             </div>
           </div>
         </aside>

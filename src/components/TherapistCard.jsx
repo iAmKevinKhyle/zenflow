@@ -7,9 +7,21 @@ import logo from "../assets/zenflow.svg";
 const TherapistCard = ({ therapist }) => {
   // Extracting data from the populated schema
   const { userId, specialties, experience, ratingAverage, _id } = therapist;
+  
+  const mapSpecalty = (specialties) => {
+    let spc = "";
+    if (specialties?.length > 0) {
+      specialties.forEach((s) => {
+        spc += s.name + " | ";
+      })
+      return spc.slice(0, spc.lastIndexOf("|")).trim()
+    }
+    return "General Practice";
+  }
 
   // Handling the possibility of multiple specialties
-  const primarySpecialty = specialties?.[0]?.name || "General Practice";
+  // const primarySpecialty = specialties?.[0]?.name || "General Practice";
+  const primarySpecialty = mapSpecalty(specialties);
   const primarySpecialtyPrice = specialties?.[0]?.price || "...";
 
   return (
