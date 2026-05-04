@@ -42,7 +42,6 @@ const Schedule = () => {
   useEffect(() => {
     loadSchedule();
     // todo: fix time zone conflict
-    console.log(selectedDate);
   }, [selectedDate]);
 
   const loadSchedule = async () => {
@@ -108,9 +107,9 @@ const Schedule = () => {
             </h1>
           </div>
           <div className="flex gap-2">
-            <button className="p-3 bg-white border border-gray-100 rounded-2xl text-gray-600 hover:bg-gray-100 transition">
+            {/* <button className="p-3 bg-white border border-gray-100 rounded-2xl text-gray-600 hover:bg-gray-100 transition">
               <Filter size={20} />
-            </button>
+            </button> */}
             <button
               onClick={() => {
                 setPrefilledStart("09:00");

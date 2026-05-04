@@ -10,7 +10,7 @@ import {
   ShoppingBag,
   Wallet,
 } from "lucide-react";
-import api from "../../api/axios"; // Assuming your axios instance
+import api from "../../api/axios";
 import {
   getDashboardStats,
   isMaintenanceMode,

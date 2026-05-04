@@ -15,9 +15,12 @@ import logo from "../../assets/zenflow.svg";
 import {
   getTherapistProfile,
   updateTherapistProfile,
+  uploadAvatar,
 } from "../../services/therapistServices";
 import { toast } from "react-hot-toast";
 import DocumentVault from "./DocumentVault";
+import UploadModal from "./UploadModal";
+import AuthenticatedImage from "../../components/AuthenticatedImage";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
@@ -29,6 +32,7 @@ const TherapistProfile = () => {
     lastName: "",
     phoneNumber: "",
     email: "",
+    profileUrl: "",
 
     // From Therapist Schema
     bio: "",
@@ -37,8 +41,14 @@ const TherapistProfile = () => {
     isAcceptingBookings: false,
     governmentIdUrl: "",
     licenseUrl: "",
-    isVerified: false
+    isVerified: false,
   });
+  // const [profileData, setProfileData] = useState(null);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+
   const MASTER_SPECIALTIES = [
     "Swedish Massage",
     "Deep Tissue",
@@ -65,7 +75,7 @@ const TherapistProfile = () => {
             governmentIdUrl: result.data.governmentIdUrl,
             licenseUrl: result.data.licenseUrl,
             isVerified: result.data.isVerified,
-          });          
+          });
         }
       } catch (error) {
         console.error("Profile Load Error:", error);
@@ -168,6 +178,16 @@ const TherapistProfile = () => {
     }));
   };
 
+  const handleAvatarUpload = async (formData) => {
+    const response = await uploadAvatar(formData);
+    console.log(response);
+
+    if (response.success) {
+      setProfileData({ ...profileData, profileUrl: response.data.profileUrl });
+      toast.success("Profile updated!");
+    }
+  };
+
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
@@ -202,9 +222,20 @@ const TherapistProfile = () => {
             <div className="flex flex-col md:flex-row gap-8 items-start">
               <div className="relative group">
                 <div className="w-32 h-32 rounded-3xl bg-teal-50 flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
-                  <User size={48} className="text-teal-200" />
+                  {profileData?.profileUrl ? (
+                    <AuthenticatedImage
+                      path={`/files/profile/${profileData?.profileUrl.split("/").pop()}`}
+                      className="w-full h-full object-cover"
+                      alt="Profile picture"
+                    />
+                  ) : (
+                    <User size={48} className="text-teal-200" />
+                  )}
                 </div>
-                <button className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl shadow-md text-teal-600 hover:text-teal-700 transition border border-gray-50">
+                <button
+                  onClick={() => setIsAvatarModalOpen(true)}
+                  className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl shadow-md text-teal-600 hover:text-teal-700 transition border border-gray-50"
+                >
                   <Camera size={20} />
                 </button>
               </div>
@@ -444,6 +475,15 @@ const TherapistProfile = () => {
           />
         </div>
       </div>
+
+      <UploadModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => {
+          setIsAvatarModalOpen(false);
+          setPreviewUrl(null); // Clear preview on close
+        }}
+        onUpload={handleAvatarUpload}
+      />
     </div>
   );
 };

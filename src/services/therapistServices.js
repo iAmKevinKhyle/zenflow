@@ -104,10 +104,8 @@ export const getTherapistTransactions = async () => {
 
 export const getSchedule = async (start, end) => {
   try {
-    const response = await api.get(
-      `/schedule?start=${start}&end=${end}`,
-    );
-    
+    const response = await api.get(`/schedule?start=${start}&end=${end}`);
+
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed" };
@@ -119,13 +117,25 @@ export const addPersonalBlock = async (blockData) => {
     ...blockData,
     type: "personal_block",
   });
-  
+
   return response.data;
 };
 
 export const removeBlock = async (blockId) => {
   const response = await api.delete(`/schedule/${blockId}`);
   return response.data;
+};
+
+export const uploadAvatar = async (formData) => {
+  try {
+    const response = await api.post("/users/upload-avatar", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed" };
+  }
 };
 
 export const getAllTherapistByParams = () => {};
