@@ -1,3 +1,4 @@
+import { data } from "react-router-dom";
 import api from "../api/axios";
 
 export const fetchTopTherapist = async () => {
@@ -111,7 +112,72 @@ export const getBookingDetails = async (therapistId) => {
 
 export const createBooking = async (bookingData) => {
   // bookingData includes: therapistId, service, schedule (date/time), location, totalAmount
-  const response = await api.post('/customer/bookings', bookingData);
-  
+  const response = await api.post("/customer/bookings", bookingData);
+
   return response.data;
+};
+
+export const getDashboardOverview = async () => {
+  try {
+    const response = await api.get("/customer/overview");
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const requestTopUp = async () => {
+  try {
+    const response = await api.get("/customer/topup", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const getMyTransactions = async (currentPage, limit) => {
+  try {
+    const response = await api.get(
+      `/customer/transactions?page=${currentPage}&limit=${limit}`,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const getMyBookingHistory = async (currentPage, limit = 8) => {
+  try {
+    const response = await api.get(
+      `/customer/bookings/history?page=${currentPage}&limit=${limit}`,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const handleBooking = async (id, endpoint) => {
+  try {
+    const response = await api.patch(`/customer/bookings/${id}/${endpoint}`);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const upsertReview = async (data) => {
+  try {
+    const response = await api.post(`/customer/reviews`, data);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
 };

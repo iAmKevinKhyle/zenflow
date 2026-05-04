@@ -42,6 +42,8 @@ import { isMaintenanceMode } from "./services/adminService";
 import MaintenancePage from "./components/MaintenancePage";
 import MaintenanceGuard from "./components/MaintenanceGuard";
 import { Toaster } from "react-hot-toast";
+import TransactionHistory from "./pages/customer/TransactionHistory";
+import BookingHistory from "./pages/customer/BookingHistory";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
@@ -114,6 +116,9 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/booking/:id" element={<BookingDetails />} />
+
+              <Route path="/history/transactions" element={<TransactionHistory />} />
+              <Route path="/history/bookings" element={<BookingHistory />} />
             </Route>
 
             {/* Therapist Auth (Public routes) */}

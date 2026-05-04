@@ -17,6 +17,7 @@ import {
 import AddressModal from "../../components/AddressModal";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
 import toast from "react-hot-toast";
+import logo from "../../assets/zenflow.svg";
 
 const Checkout = () => {
   const location = useLocation();

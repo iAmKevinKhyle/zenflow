@@ -138,5 +138,13 @@ export const uploadAvatar = async (formData) => {
   }
 };
 
-export const getAllTherapistByParams = () => {};
-export const getTherapistById = () => {};
+export const handleBooking = async (id, endpoint) => {
+  try {
+    const response = await api.patch(
+      `/customer/bookings/${id}/${endpoint}`);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
