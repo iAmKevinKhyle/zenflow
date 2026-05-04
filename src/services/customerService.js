@@ -67,10 +67,6 @@ export const updateMyProfile = async ({
   }
 };
 
-// customerRouter.post("/addresses", addAddress);
-// customerRouter.delete("/addresses/:addressId", removeAddress);
-// customerRouter.patch("/addresses/:addressId/default", setDefaultAddress);
-
 export const addNewAddress = async ({
     label,
     address,

@@ -45,12 +45,12 @@ const Settings = () => {
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [actionModalType, setActionModalType] = useState("");
   const [loading, setLoading] = useState(true);
-  const [newAddress, setNewAddress] = useState({
-    label: "",
-    street: "",
-    barangay: "",
-    city: "",
-  });
+  // const [newAddress, setNewAddress] = useState({
+  //   label: "",
+  //   street: "",
+  //   barangay: "",
+  //   city: "",
+  // });
 
   useEffect(() => {
     fetchUserProfile();
@@ -98,14 +98,18 @@ const Settings = () => {
       const res = await addNewAddress(payload);
 
       if (res.success) {
-        setAddresses((prev) => [...prev, res.data]);
+        setAddresses(res.data);
         setAdressSuccess("New address has been added successfully!");
-      }
+      } 
     } catch (error) {
       setAdressError(error);
     } finally {
       setIsAddressSaving(false);
     }
+
+    setTimeout(() => {
+      setAdressSuccess("");
+    }, 3000);
   };
 
   const handleAdressActionClicked = (type, id) => {
@@ -289,9 +293,9 @@ const Settings = () => {
             )}
 
             <div className="space-y-4 mt-4">
-              {addresses.map((addr) => (
+              {addresses.map((addr, i) => (
                 <div
-                  key={addr._id}
+                  key={addr._id || i}
                   className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100"
                 >
                   <div className="flex items-center gap-4">
@@ -313,14 +317,18 @@ const Settings = () => {
                   {!addr.isDefault && (
                     <div>
                       <button
-                        onClick={() => handleAdressActionClicked("default", addr._id)}
+                        onClick={() =>
+                          handleAdressActionClicked("default", addr._id)
+                        }
                         className="p-2 text-gray-400 hover:text-blue-500 transition"
                       >
                         <SaveIcon size={18} />
                       </button>
 
                       <button
-                        onClick={() => handleAdressActionClicked("remove", addr._id)}
+                        onClick={() =>
+                          handleAdressActionClicked("remove", addr._id)
+                        }
                         className="p-2 text-gray-400 hover:text-red-500 transition"
                       >
                         <Trash2 size={18} />

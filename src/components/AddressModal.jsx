@@ -45,7 +45,7 @@ const AddressModal = ({
       label: newAddress.label,
       address: fullAddressString,
       coordinates: [position.longitude, position.latitude],
-    };
+    };    
 
     handleSaveAddress(payload);
   };
