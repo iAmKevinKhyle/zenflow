@@ -59,7 +59,7 @@ const TherapistCard = ({ therapist }) => {
       {/* Content Section */}
       <div className="p-6">
         <div className="mb-4">
-          <h3 className="text-xl font-black text-slate-900 leading-tight">
+          <h3 className="text-xl font-black text-slate-900 leading-tight truncate">
             {userId?.firstName || "No Name"} {userId?.lastName}
           </h3>
           <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.15em] mt-1">

@@ -5,6 +5,8 @@ import TherapistCard from "../../components/TherapistCard";
 import { fetchAllTherapist } from "../../services/customerService";
 
 import { SPECIALTIES } from "../../data/data";
+import { useDebounce } from "../../hook/useDebounce";
+import toast from "react-hot-toast";
 
 const Catalog = () => {
   // Filters & Pagination State
@@ -20,8 +22,63 @@ const Catalog = () => {
   const [maxPrice, setMaxPrice] = useState(5000);
   const [sortBy, setSortBy] = useState("Recommended");
 
-  const maxPriceLimit = 5000
-  const maxPriceMin = 500
+  const filters = useMemo(
+    () => ({
+      searchTerm,
+      selectedSpecialty,
+      maxPrice,
+      sortBy,
+    }),
+    [searchTerm, selectedSpecialty, maxPrice, sortBy],
+  );
+
+  const debouncedFilters = useDebounce(filters, 500);
+
+  const maxPriceLimit = 5000;
+  const maxPriceMin = 500;
+
+  // useEffect(() => {
+  //   const loadData = async () => {
+  //     setLoading(true);
+  //     try {
+  //       const response = await fetchAllTherapist({
+  //         page: currentPage,
+  //         search: searchTerm,
+  //         specialty: selectedSpecialty === "All" ? "" : selectedSpecialty,
+  //         maxPrice: maxPrice,
+  //         sort: sortBy,
+  //       });
+
+  //       // Mapping logic to bridge the gap between backend and frontend
+  //       if (response.success) {
+  //         const normalizedData = response.data.map((profile) => ({
+  //           ...profile,
+  //           id: profile._id,
+  //           // Extracting user details for easier access in the Card component
+  //           firstName: profile.userId?.firstName || "Therapist",
+  //           lastName: profile.userId?.lastName || "",
+  //           profileUrl: profile.userId?.profileUrl,
+  //           email: profile.userId?.email,
+  //           // Finding the lowest price among specialties for the "Starting at" display
+  //           startingPrice:
+  //             profile.specialties?.length > 0
+  //               ? Math.min(...profile.specialties.map((s) => s.price))
+  //               : 0,
+  //         }));
+
+  //         setTherapists(normalizedData);
+  //         setTotalPages(response.pagination.pages);
+  //         setTotalCount(response.pagination.total);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to fetch therapists:", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   loadData();
+  // }, [currentPage, searchTerm, selectedSpecialty, maxPrice, sortBy]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -29,23 +86,23 @@ const Catalog = () => {
       try {
         const response = await fetchAllTherapist({
           page: currentPage,
-          search: searchTerm,
-          specialty: selectedSpecialty === "All" ? "" : selectedSpecialty,
-          maxPrice: maxPrice,
-          sort: sortBy,
+          search: debouncedFilters.searchTerm,
+          specialty:
+            debouncedFilters.selectedSpecialty === "All"
+              ? ""
+              : debouncedFilters.selectedSpecialty,
+          maxPrice: debouncedFilters.maxPrice,
+          sort: debouncedFilters.sortBy,
         });
 
-        // Mapping logic to bridge the gap between backend and frontend
         if (response.success) {
           const normalizedData = response.data.map((profile) => ({
             ...profile,
             id: profile._id,
-            // Extracting user details for easier access in the Card component
             firstName: profile.userId?.firstName || "Therapist",
             lastName: profile.userId?.lastName || "",
             profileUrl: profile.userId?.profileUrl,
             email: profile.userId?.email,
-            // Finding the lowest price among specialties for the "Starting at" display
             startingPrice:
               profile.specialties?.length > 0
                 ? Math.min(...profile.specialties.map((s) => s.price))
@@ -58,18 +115,23 @@ const Catalog = () => {
         }
       } catch (error) {
         console.error("Failed to fetch therapists:", error);
+        toast.error(error.message);
       } finally {
         setLoading(false);
       }
     };
 
     loadData();
-  }, [currentPage, searchTerm, selectedSpecialty, maxPrice, sortBy]);
+  }, [currentPage, debouncedFilters]);
 
   // Reset to page 1 when filters change
+  // useEffect(() => {
+  //   setCurrentPage(1);
+  // }, [searchTerm, selectedSpecialty, maxPrice, sortBy]);
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedSpecialty, maxPrice, sortBy]);
+  }, [debouncedFilters]);
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
