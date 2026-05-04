@@ -1,54 +1,67 @@
-import { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  Star,
-  Clock,
-  MapPin,
-  CheckCircle,
-  Calendar as CalendarIcon,
-  Shield,
-} from "lucide-react";
-
-import NotFound from "../../NotFound";
+import { Shield, Star, Clock, MapPin, CheckCircle, User } from "lucide-react";
+import Empty from "../../components/Empty";
+import Loading from "../../components/Loading";
+import { getBookingDetails } from "../../services/customerService";
+import AuthenticatedImage from "../../components/AuthenticatedImage";
 import logo from "../../assets/zenflow.svg";
-
-import { getTherapistById } from "../../services/therapistServices";
 
 const TherapistDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
-  const [therapist, setTherapist] = useState({});
-  const [timeSlots, setTimeSlots] = useState([]);
-  const [status, setStatus] = useState(200);
+
+  const [details, setDetails] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedDateIndex, setSelectedDateIndex] = useState(0);
+  const [selectedService, setSelectedService] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
 
   useEffect(() => {
-    const loadData = async () => {
-      const loadTherapistAndTimeSlots = await getTherapistById(id);
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = await getBookingDetails(id);
 
-      setStatus(loadTherapistAndTimeSlots.status);
-      setTherapist(loadTherapistAndTimeSlots.data.therapist);
-      setTimeSlots(loadTherapistAndTimeSlots.data.timeslots);
+        if (data.success) {
+          setDetails(data);
+          // Auto-select the first service if available
+          if (data.therapist.specialties?.length > 0) {
+            setSelectedService(data.therapist.specialties[0]);
+          }
+        }
+      } catch (err) {
+        console.error("Error loading therapist details:", err);
+      } finally {
+        setLoading(false);
+      }
     };
+    load();
+  }, [id]);
 
-    loadData();
-  }, []);
+  if (loading) return <Loading />;
+  if (!details)
+    return (
+      <Empty
+        title="Therapist not found."
+        message="Hmm, where this you pick up this id?"
+      />
+    );
 
-  if (status === 404) {
-    return <NotFound />;
-  }
+  const { therapist, scheduleMatrix } = details;
+  const user = therapist.userId;
+  const currentDay = scheduleMatrix[selectedDateIndex];
 
   const handleConfirmBooking = () => {
     navigate("/checkout", {
       state: {
         bookingDetails: {
-          therapistName: therapist.name,
-          specialty: therapist.specialty,
-          date: selectedDate,
+          therapistId: user._id,
+          therapistName: `${user.firstName} ${user.lastName}`,
+          service: selectedService,
+          date: currentDay.date,
           time: selectedTime,
-          price: therapist.price,
-          image: therapist.image,
+          image: user.profileUrl,
         },
       },
     });
@@ -56,7 +69,6 @@ const TherapistDetails = () => {
 
   return (
     <div className="bg-white min-h-screen pb-20">
-      {/* Breadcrumb / Back Button */}
       <div className="max-w-7xl mx-auto px-6 py-8">
         <button
           onClick={() => navigate(-1)}
@@ -70,36 +82,36 @@ const TherapistDetails = () => {
         {/* LEFT: Profile Info */}
         <div className="lg:col-span-2 space-y-8">
           <div className="flex flex-col md:flex-row gap-8 items-start">
-            <img
-              src={therapist.image}
-              alt={therapist.name}
-              className="w-full md:w-64 h-80 object-cover rounded-3xl shadow-lg border-4 border-white"
-              onError={(e) => {
-                e.target.src = logo;
-              }}
-            />
+            <div className="w-full md:w-64 h-80 bg-teal-50 rounded-3xl overflow-hidden shadow-lg border-4 border-white">
+              {user.profileUrl ? (
+                <AuthenticatedImage
+                  path={`/files/profile/${user.profileUrl.split("/").pop()}`}
+                  className="w-full h-full object-cover"
+                  alt="Profile picture"
+                />
+              ) : (
+                <img src={logo} className="w-full h-full flex object-cover" alt="Profile" />
+              )}
+            </div>
+
             <div className="flex-1">
               <div className="flex items-center gap-2 text-teal-600 font-bold text-sm mb-2">
-                <Shield size={16} />
-                Verified Professional
+                <Shield size={16} /> Verified Professional
               </div>
               <h1 className="text-4xl font-black text-gray-900 mb-2">
-                {therapist.name}
+                {user.firstName} {user.lastName}
               </h1>
               <p className="text-xl text-gray-600 mb-4">
-                {therapist.specialty}
+                {selectedService?.name || "Therapist"}
               </p>
 
               <div className="flex flex-wrap gap-4 items-center text-sm">
                 <div className="flex items-center gap-1 bg-teal-50 text-teal-700 px-3 py-1 rounded-full font-bold">
                   <Star size={14} className="fill-teal-700" />
-                  {therapist.rating} ({therapist.reviews} reviews)
+                  {therapist.ratingAverage} (New)
                 </div>
                 <div className="flex items-center gap-1 text-gray-500 font-medium">
                   <Clock size={16} /> {therapist.experience} Years Exp.
-                </div>
-                <div className="flex items-center gap-1 text-gray-500 font-medium">
-                  <MapPin size={16} /> {therapist.location}
                 </div>
               </div>
             </div>
@@ -107,92 +119,97 @@ const TherapistDetails = () => {
 
           <div className="border-t border-gray-100 pt-8">
             <h3 className="text-2xl font-bold text-gray-900 mb-4">
-              About the Therapist
+              Services Offered
             </h3>
-            <p className="text-gray-600 leading-relaxed text-lg">
-              {therapist.bio || <span className="italic">No Description</span>}
-            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {therapist.specialties.map((s) => (
+                <button
+                  key={s._id}
+                  onClick={() => setSelectedService(s)}
+                  className={`p-4 rounded-2xl border-2 text-left transition ${selectedService?.name === s.name ? "border-teal-600 bg-teal-50" : "border-gray-100 bg-white"}`}
+                >
+                  <p className="font-bold text-gray-900">{s.name}</p>
+                  <p className="text-teal-600 font-black">₱{s.price}</p>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-2xl flex items-start gap-3">
-              <CheckCircle className="text-teal-600 mt-1" size={20} />
-              <div>
-                <h4 className="font-bold text-gray-900">Equipment Included</h4>
-                <p className="text-sm text-gray-500">
-                  Therapist brings clean towels and organic oils.
-                </p>
-              </div>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-2xl flex items-start gap-3">
-              <CheckCircle className="text-teal-600 mt-1" size={20} />
-              <div>
-                <h4 className="font-bold text-gray-900">
-                  Flexible Rescheduling
-                </h4>
-                <p className="text-sm text-gray-500">
-                  Cancel or move your appointment up to 24h before.
-                </p>
-              </div>
-            </div>
+          <div className="border-t border-gray-100 pt-8">
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">About</h3>
+            <p className="text-gray-600 leading-relaxed text-lg">
+              {therapist.bio || "Experience professional wellness."}
+            </p>
           </div>
         </div>
 
-        {/* RIGHT: Booking Card (Sticky) */}
+        {/* RIGHT: Booking Card */}
         <div className="lg:col-span-1">
           <div className="bg-white border border-gray-100 rounded-3xl shadow-2xl p-8 sticky top-24">
-            <div className="flex justify-between items-end mb-8">
-              <span className="text-gray-500 text-sm font-bold uppercase tracking-widest">
-                Rate
-              </span>
-              <div className="text-right">
-                <span className="text-3xl font-black text-gray-900">
-                  ₱{therapist.price}
-                </span>
-                <span className="text-gray-400 text-sm block">/ session</span>
-              </div>
-            </div>
+            <h3 className="font-black text-gray-900 mb-6 uppercase tracking-tighter text-lg">
+              Book Appointment
+            </h3>
 
             <div className="space-y-6">
+              {/* DATE STRIP */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
+                <label className="block text-[10px] font-black uppercase text-gray-400 mb-3 tracking-widest">
                   Select Date
                 </label>
-                <input
-                  type="date"
-                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-teal-500 outline-none cursor-pointer"
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                />
+                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                  {scheduleMatrix.map((day, idx) => (
+                    <button
+                      key={day.date}
+                      onClick={() => {
+                        setSelectedDateIndex(idx);
+                        setSelectedTime(null);
+                      }}
+                      className={`flex-shrink-0 w-14 py-3 rounded-2xl flex flex-col items-center transition ${selectedDateIndex === idx ? "bg-teal-600 text-white" : "bg-gray-50 text-gray-400"}`}
+                    >
+                      <span className="text-[10px] font-bold uppercase">
+                        {day.displayDate.split(",")[0]}
+                      </span>
+                      <span className="text-lg font-black">
+                        {day.displayDate.split(" ")[2]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
+              {/* TIME GRID */}
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">
+                <label className="block text-[10px] font-black uppercase text-gray-400 mb-3 tracking-widest">
                   Available Time
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {timeSlots.map((time) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {currentDay.slots.map((slot) => (
                     <button
-                      key={time}
-                      onClick={() => setSelectedTime(time)}
-                      className={`py-3 rounded-xl text-sm font-bold transition ${selectedTime === time ? "bg-teal-600 text-white shadow-lg" : "bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-teal-600 border border-transparent"}`}
+                      key={slot.time}
+                      disabled={!slot.isAvailable}
+                      onClick={() => setSelectedTime(slot.time)}
+                      className={`py-3 rounded-xl text-xs font-black transition ${
+                        !slot.isAvailable
+                          ? "bg-gray-50 text-gray-200 cursor-not-allowed border-none"
+                          : selectedTime === slot.time
+                            ? "bg-slate-900 text-white shadow-lg"
+                            : "bg-white text-gray-600 border border-gray-100 hover:border-teal-500 hover:text-teal-600"
+                      }`}
                     >
-                      {time}
+                      {slot.time}
                     </button>
                   ))}
                 </div>
               </div>
 
               <button
-                disabled={!selectedDate || !selectedTime}
+                disabled={!selectedTime || !selectedService}
                 onClick={handleConfirmBooking}
-                className="w-full bg-teal-600 disabled:bg-gray-200 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl shadow-xl shadow-teal-100 hover:bg-teal-700 transition transform hover:-translate-y-1 active:scale-95"
+                className="w-full bg-teal-600 disabled:bg-gray-100 disabled:text-gray-400 text-white font-black py-4 rounded-2xl shadow-xl shadow-teal-100 hover:bg-teal-700 transition"
               >
-                Confirm Booking
+                Continue to Checkout
               </button>
-
-              <p className="text-[10px] text-center text-gray-400 uppercase font-bold">
-                You won't be charged yet
-              </p>
+              <div className="text-xs text-teal-700 text-center bg-teal-100 p-2 rounded-md">Note: You can only pick 2 hours after the currect time to give the therapist a travel time.</div>
             </div>
           </div>
         </div>

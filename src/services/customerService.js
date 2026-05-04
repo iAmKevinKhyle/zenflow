@@ -103,3 +103,15 @@ export const removeAddress = async (id) => {
     throw error.response?.data || error.message;
   }
 };
+
+export const getBookingDetails = async (therapistId) => {
+  const response = await api.get(`/customer/therapist-details/${therapistId}`);
+  return response.data;
+};
+
+export const createBooking = async (bookingData) => {
+  // bookingData includes: therapistId, service, schedule (date/time), location, totalAmount
+  const response = await api.post('/customer/bookings', bookingData);
+  
+  return response.data;
+};

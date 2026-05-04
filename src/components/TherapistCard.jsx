@@ -97,7 +97,7 @@ const TherapistCard = ({ therapist }) => {
           </div>
 
           <Link
-            to={`/therapist/${_id}`}
+            to={`/therapist/${userId._id}`}
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-indigo-100 active:scale-95"
           >
             Book Now
