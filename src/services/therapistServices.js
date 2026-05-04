@@ -86,7 +86,7 @@ export const toggleOnlineStatus = async (isOnline) => {
 export const requestWithdrawal = async (withdrawalData) => {
   try {
     const response = await api.post("/therapist/withdraw", withdrawalData);
-    
+
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed" };
@@ -95,11 +95,37 @@ export const requestWithdrawal = async (withdrawalData) => {
 
 export const getTherapistTransactions = async () => {
   try {
-    const response = await api.get('/therapist/transactions');
+    const response = await api.get("/therapist/transactions");
     return response.data; // { success: true, data: [...] }
   } catch (error) {
     throw error.response?.data || { message: "Failed" };
   }
+};
+
+export const getSchedule = async (start, end) => {
+  try {
+    const response = await api.get(
+      `/schedule?start=${start}&end=${end}`,
+    );
+    
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed" };
+  }
+};
+
+export const addPersonalBlock = async (blockData) => {
+  const response = await api.post("/schedule/block", {
+    ...blockData,
+    type: "personal_block",
+  });
+  
+  return response.data;
+};
+
+export const removeBlock = async (blockId) => {
+  const response = await api.delete(`/schedule/${blockId}`);
+  return response.data;
 };
 
 export const getAllTherapistByParams = () => {};
