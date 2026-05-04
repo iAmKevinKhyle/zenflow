@@ -9,7 +9,8 @@ const TherapistCard = ({ therapist }) => {
   const { userId, specialties, experience, ratingAverage, _id } = therapist;
 
   // Handling the possibility of multiple specialties
-  const primarySpecialty = specialties?.[0] || "General Practice";
+  const primarySpecialty = specialties[0]?.name || "General Practice";
+  const primarySpecialtyPrice = specialties[0]?.price || "...";
 
   return (
     <div className="bg-white rounded-[32px] shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-300 border border-slate-100 overflow-hidden group">
@@ -76,10 +77,10 @@ const TherapistCard = ({ therapist }) => {
         <div className="pt-5 border-t border-slate-50 flex items-center justify-between">
           <div>
             <span className="text-[9px] text-slate-400 block font-bold uppercase tracking-widest">
-              Consultation
+              Price
             </span>
             <span className="text-xl font-black text-slate-900">
-              ₱{therapist.price || "0.00"}
+              ₱{primarySpecialtyPrice}
             </span>
           </div>
 
