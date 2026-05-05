@@ -143,7 +143,8 @@ const PayoutDetails = () => {
                       Bank Name
                     </p>
                     <p className="text-xl font-bold text-indigo-900">
-                      {request.externalRef.split("-")[1] || "Not Specified"}
+                      
+                      {request.externalRef.split("-")[1] || "**** ***"}
                     </p>
                   </div>
                   <div>

@@ -7,26 +7,26 @@ export const fetchUsers = async ({
   status = "",
 }) => {
   const res = await api.get(
-    `/users?${role === "all" ? "" : `role=${role}&`}page=${page}${search.length > 0 ? `&search=${search}` : ""}${status.length > 0 ? `&status=${status}` : ""}`,
+    `/admin?${role === "all" ? "" : `role=${role}&`}page=${page}${search.length > 0 ? `&search=${search}` : ""}${status.length > 0 ? `&status=${status}` : ""}`,
   );
 
   return res.data;
 };
 
 export const fetchUser = async (id) => {
-  const res = await api.get(`/users/${id}`);
+  const res = await api.get(`/admin/users/${id}`);
 
   return res.data;
 };
 
 export const suspendUser = async (id) => {
-  const res = await api.patch(`/users/suspend/${id}`);
+  const res = await api.patch(`/admin/users/suspend/${id}`);
 
   return res.data;
 };
 
 export const activateUser = async (id) => {
-  const res = await api.patch(`/users/activate/${id}`);
+  const res = await api.patch(`/admin/users/activate/${id}`);
 
   return res.data;
 };
@@ -133,7 +133,7 @@ export const toggleMaintenanceMode = async (isEnabled, message = "") => {
 
 export const isMaintenanceMode = async () => {
   try {
-    const response = await api.get("/public/maintenance");
+    const response = await api.get("/maintenance");
 
     return response.data;
   } catch (error) {

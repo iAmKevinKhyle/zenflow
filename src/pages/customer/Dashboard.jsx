@@ -80,6 +80,7 @@ const Dashboard = () => {
   };
 
   if (loading) return <Loading />;
+  if (!data) return;
 
   const { user, upcomingBookings, recentTransactions } = data;
 

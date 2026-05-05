@@ -10,7 +10,9 @@ const PayoutRequestsPage = () => {
   const [filterStatus, setFilterStatus] = useState("pending");
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
-    total: 1, page: 1, pages: 1
+    total: 1,
+    page: 1,
+    pages: 1,
   });
   const navigate = useNavigate();
 
@@ -56,7 +58,9 @@ const PayoutRequestsPage = () => {
         };
         const status = req.status?.toLowerCase();
         return (
-          <span className={`text-xs font-bold px-2 py-1 rounded capitalize ${statusStyles[status] || "bg-gray-100 text-gray-700"}`}>
+          <span
+            className={`text-xs font-bold px-2 py-1 rounded capitalize ${statusStyles[status] || "bg-gray-100 text-gray-700"}`}
+          >
             {req?.status}
           </span>
         );
@@ -65,7 +69,9 @@ const PayoutRequestsPage = () => {
     {
       key: "externalRef",
       label: "Payment Info",
-      render: (req) => <span className="font-mono text-[10px]">{req.externalRef}</span>
+      render: (req) => (
+        <span className="font-mono text-[10px]">{req.externalRef}</span>
+      ),
     },
     {
       key: "date",
@@ -76,12 +82,25 @@ const PayoutRequestsPage = () => {
       key: "actions",
       label: "Actions",
       render: (req) => (
-        <button
-          onClick={() => navigate(`/admin/payout/${req._id}`)}
-          className="flex uppercase gap-1 p-2 text-indigo-600 bg-indigo-100 rounded-lg transition hover:scale-105"
-        >
-          <NotepadText size={18} /> <span className="text-xs">Process Payout</span>
-        </button>
+        <>
+          {req.status === "pending" ? (
+            <button
+              onClick={() => navigate(`/admin/payout/${req._id}`)}
+              className="flex uppercase gap-1 p-2 text-indigo-600 bg-indigo-100 rounded-lg transition hover:scale-105"
+            >
+              <NotepadText size={18} />{" "}
+              <span className="text-xs">Process Payout</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate(`/admin/payout/${req._id}`)}
+              className="flex uppercase gap-1 p-2 text-indigo-600 bg-indigo-100 rounded-lg transition hover:scale-105"
+            >
+              <NotepadText size={18} />{" "}
+              <span className="text-xs">View Details</span>
+            </button>
+          )}
+        </>
       ),
     },
   ];
@@ -91,8 +110,12 @@ const PayoutRequestsPage = () => {
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
           <div>
-            <h1 className="text-3xl font-black text-gray-900 tracking-tight">Payout Requests</h1>
-            <p className="text-gray-500 font-medium">Review and process therapist withdrawal requests.</p>
+            <h1 className="text-3xl font-black text-gray-900 tracking-tight">
+              Payout Requests
+            </h1>
+            <p className="text-gray-500 font-medium">
+              Review and process therapist withdrawal requests.
+            </p>
           </div>
 
           <div className="flex bg-white p-1 rounded-2xl border border-gray-200 shadow-sm">
@@ -101,7 +124,9 @@ const PayoutRequestsPage = () => {
                 key={status}
                 onClick={() => setFilterStatus(status)}
                 className={`px-6 py-2 rounded-xl text-xs capitalize font-bold transition-all ${
-                  filterStatus === status ? "bg-indigo-600 text-white shadow-md" : "text-gray-500 hover:bg-gray-50"
+                  filterStatus === status
+                    ? "bg-indigo-600 text-white shadow-md"
+                    : "text-gray-500 hover:bg-gray-50"
                 }`}
               >
                 {status}
