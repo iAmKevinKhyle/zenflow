@@ -1,9 +1,11 @@
 import dayjs from "dayjs";
-import { ChevronRight, Clock, FileText } from "lucide-react";
+import { ChevronRight, Clock, FileText, MessageCircle } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
 
-const ApplicationRow = ({ app }) => {
+const ApplicationRow = ({ app }) => {  
+  console.log(app);
+  
   return (
     <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-100 transition-all group">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -21,11 +23,12 @@ const ApplicationRow = ({ app }) => {
             </div>
             <p className="text-sm text-gray-500 font-medium flex items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <FileText size={14} /> {app?.specialty || "No Specialty"}
-              </span>
-              <span className="flex items-center gap-1.5">
                 <Clock size={14} />{" "}
                 {dayjs(app?.createdAt)?.format("MMM D, YYYY")}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MessageCircle size={14} />{" "}
+                {app?.email}
               </span>
             </p>
           </div>

@@ -477,13 +477,25 @@ const RegisterTherapist = ({ setIsLogin }) => {
               <div className="flex items-start gap-3">
                 <div className="mt-1 w-2 h-2 rounded-full bg-teal-500" />
                 <p className="text-xs font-bold text-gray-700">
-                  Profile verification (1-2 business days)
+                  Login to your account
                 </p>
               </div>
               <div className="flex items-start gap-3">
                 <div className="mt-1 w-2 h-2 rounded-full bg-teal-500" />
                 <p className="text-xs font-bold text-gray-700">
-                  Account activation via email
+                  Go to profile page
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="mt-1 w-2 h-2 rounded-full bg-teal-500" />
+                <p className="text-xs font-bold text-gray-700">
+                  Upload you documents and license
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="mt-1 w-2 h-2 rounded-full bg-teal-500" />
+                <p className="text-xs font-bold text-gray-700">
+                  Then wait for profile verification (1-2 business days)
                 </p>
               </div>
             </div>
