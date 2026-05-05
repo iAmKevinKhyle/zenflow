@@ -56,7 +56,9 @@ const TransactionRow = ({ tx }) => {
           className={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-widest ${
             isPending
               ? "bg-amber-50 text-amber-600"
-              : "bg-green-50 text-green-600"
+              : tx?.status?.toLowerCase() === "rejected"
+                ? "bg-red-50 text-red-600"
+                : "bg-green-50 text-green-600"
           }`}
         >
           {tx.status}

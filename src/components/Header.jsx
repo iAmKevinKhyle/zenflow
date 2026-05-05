@@ -33,6 +33,7 @@ const Header = ({ isLoggedIn = false, userRole = "customer" }) => {
       { name: "Users", path: "/admin/users" },
       { name: "Verify", path: "/admin/applications" },
       { name: "Top up", path: "/admin/topup" },
+      { name: "Payout", path: "/admin/payout" },
     ],
   };
 
@@ -163,7 +164,7 @@ const Header = ({ isLoggedIn = false, userRole = "customer" }) => {
               <Link
                 to={getDashboardPath()}
                 onClick={() => setIsOpen(false)}
-                className="block text-lg font-medium text-teal-600"
+                className="block text-lg font-medium text-teal-600 capitalize"
               >
                 {userRole} Dashboard
               </Link>
