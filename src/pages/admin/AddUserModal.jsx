@@ -1,7 +1,8 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { createNewUser } from "../../services/adminService";
-import { X } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
+import { validateUserRegistration } from "../../utils/validators";
 
 const AddUserModal = ({ isOpen, onClose, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -21,6 +22,16 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const { isValid, errors } = validateUserRegistration(formData);
+
+    if (!isValid) {
+      Object.values(errors).forEach((error) => {
+        toast.error(error, { duration: 3000 });
+      });
+      return;
+    }
+
     try {
       const res = await createNewUser(formData);
 
@@ -100,13 +111,14 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }) => {
             <InputField
               label="Email Address"
               name="email"
-              type="email"
+              type="text"
               value={formData.email}
               onChange={handleChange}
             />
             <InputField
               label="Phone (09xxxxxxxxx)"
               name="phoneNumber"
+              maxLength={11}
               value={formData.phoneNumber}
               onChange={handleChange}
             />
@@ -172,17 +184,42 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }) => {
 };
 
 // Reusable Input Sub-component
-const InputField = ({ label, ...props }) => (
-  <div>
-    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">
-      {label}
-    </label>
-    <input
-      {...props}
-      className="w-full mt-1 p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:border-indigo-500 transition"
-      required
-    />
-  </div>
-);
+const InputField = ({ label, type, ...props }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  return type === "password" ? (
+    <div className="space-y-1">
+      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">
+        {label}
+      </label>
+      <div className="relative">
+        {/* Input */}
+        <input
+          type={showPassword ? "text" : "password"}
+          {...props}
+          className="w-full pr-12 p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:border-indigo-500 transition"
+        />
+
+        {/* Eye Icon */}
+        <button
+          type="button"
+          onClick={() => setShowPassword((prev) => !prev)}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+        >
+          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div>
+      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">
+        {label}
+      </label>
+      <input
+        {...props}
+        className="w-full mt-1 p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:border-indigo-500 transition"
+      />
+    </div>
+  );
+};
 
 export default AddUserModal;
