@@ -10,6 +10,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../../services/customerService";
 import StatusModal from "../../components/StatusModal";
+import { validateUserRegistration } from "../../utils/validators";
 
 const RegisterCustomer = () => {
   const navigate = useNavigate();
@@ -35,6 +36,15 @@ const RegisterCustomer = () => {
       ...signUpInfo,
       role: "customer",
     };
+
+    const { isValid, errors } = validateUserRegistration(payload);
+
+    if (!isValid) {
+      setErrors(Object.values(errors))
+      setLoading(false);
+      setStep(1);
+      return;
+    }
 
     try {
       const result = await registerUser(payload);

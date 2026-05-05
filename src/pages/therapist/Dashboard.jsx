@@ -71,7 +71,7 @@ const TherapistDashboard = () => {
       await toggleOnlineStatus(newStatus);
     } catch (error) {
       setIsOnline(!newStatus); // Rollback on error
-      toast.error("Failed to update status");
+      toast.error(error.error || "Failed to update status", { duration: 3000 });
     }
   };
 

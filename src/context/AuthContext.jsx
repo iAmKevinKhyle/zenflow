@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
-
 const AuthContext = createContext();
+import { jwtDecode } from "jwt-decode";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -12,10 +12,19 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem("token");
 
       if (storedUser && token) {
+        // todo: implement refresh token
+        // const decoded = jwtDecode(token);     
+        // if (decoded.exp * 1000 < Date.now()) {
+        //   logout();
+        // } else {
+        //   setUser(storedUser);
+        // }
+        
         setUser(storedUser);
       }
     } catch (err) {
-      console.error("Invalid user in localStorage");
+      console.error("Invalid token or user in localStorage");
+      logout();
     } finally {
       setLoading(false);
     }
@@ -32,7 +41,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const userRole  = user?.role;
+  const userRole = user?.role;
 
   return (
     <AuthContext.Provider

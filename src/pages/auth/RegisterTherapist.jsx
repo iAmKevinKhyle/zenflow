@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { registerTherapist } from "../../services/therapistServices";
+import { validateUserRegistration } from "../../utils/validators";
+import { SPECIALTIES } from "../../data/data";
 
 const RegisterTherapist = ({ setIsLogin }) => {
   const [step, setStep] = useState(1);
@@ -27,19 +29,9 @@ const RegisterTherapist = ({ setIsLogin }) => {
     password: "",
     experience: 0,
     bio: "",
-    specialties: [],
+    specialties: [ { name: "General Practice", price: 700 } ],
     phoneNumber: "",
   });
-
-  const availableSpecialties = [
-    "Swedish Massage",
-    "Deep Tissue",
-    "Shiatsu",
-    "Thai Massage",
-    "Hot Stone",
-    "Prenatal Massage",
-    "Foot Reflexology",
-  ];
 
   const handleToggleSpecialty = (name) => {
     const exists = therapistInfo.specialties.find((s) => s.name === name);
@@ -69,6 +61,15 @@ const RegisterTherapist = ({ setIsLogin }) => {
     e.preventDefault();
     setLoading(true);
     setErrors([]);
+
+    const { isValid, errors } = validateUserRegistration(therapistInfo);
+
+    if (!isValid) {
+      setErrors(Object.values(errors));
+      setLoading(false);
+      setStep(1);
+      return;
+    }
 
     try {
       const result = await registerTherapist(therapistInfo);
@@ -186,14 +187,11 @@ const RegisterTherapist = ({ setIsLogin }) => {
                 Phone Number
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
-                  +63
-                </span>
                 <input
                   required
                   type="text"
-                  placeholder="9171234567"
-                  maxLength={10}
+                  placeholder="09171234567"
+                  maxLength={11}
                   value={therapistInfo.phoneNumber}
                   onChange={(e) =>
                     setTherapistInfo({
@@ -201,7 +199,7 @@ const RegisterTherapist = ({ setIsLogin }) => {
                       phoneNumber: e.target.value,
                     })
                   }
-                  className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-slate-700"
+                  className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-slate-700"
                 />
               </div>
             </div>
@@ -301,7 +299,7 @@ const RegisterTherapist = ({ setIsLogin }) => {
               </p>
             </header>
             <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto pr-2">
-              {availableSpecialties.map((spec) => {
+              {SPECIALTIES.map((spec) => {
                 const isSelected = therapistInfo.specialties.find(
                   (s) => s.name === spec,
                 );
@@ -451,7 +449,7 @@ const RegisterTherapist = ({ setIsLogin }) => {
           </div>
         )}
       </form>
-      
+
       {/* STEP 5: Success Celebration */}
       {step === 5 && (
         <div className="space-y-6 animate-in fade-in zoom-in-95 duration-500 text-center">

@@ -5,7 +5,6 @@ export const registerTherapist = async (therapistData) => {
     const payload = {
       ...therapistData,
       role: "therapist",
-      phoneNumber: "0" + therapistData.phoneNumber,
       experience: Number(therapistData.experience), // Ensure it's a number
     };
 
