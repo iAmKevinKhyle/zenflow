@@ -46,7 +46,7 @@ const UsersPage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    setLoading(true)
+    setLoading(true);
     const loadData = async () => {
       const res = await fetchUsers({
         page: pagination.page,
@@ -82,7 +82,7 @@ const UsersPage = () => {
       label: "User Details",
       render: (user) => (
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center text-teal-600 font-bold">
+          <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center text-teal-600 font-bold uppercase">
             {`${user?.firstName?.charAt(0) || "?"}${user?.lastName?.charAt(0) || "?"}`}
           </div>
           <div>
@@ -295,11 +295,8 @@ const UsersPage = () => {
           columns={userColumns}
           data={users}
           pagination={pagination}
-          onPageChange={async (page) => {
-            const res = await fetchUsers(page, filterRole, search);
-
-            setUsers(res.data);
-            setPagination(res.pagination);
+          onPageChange={(page) => {
+            setPagination((prev) => ({ ...prev, page }));
           }}
           loading={loading}
         />
