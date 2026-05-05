@@ -222,7 +222,7 @@ const TherapistDashboard = () => {
         </div>
 
         {/* 3. WALLET & SETTINGS (Right Column) */}
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 h-min sticky top-24">
           <h3 className="font-bold text-gray-900 mb-6 flex items-center gap-2">
             <Wallet size={18} className="text-teal-600" />
             Wallet Balance

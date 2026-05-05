@@ -9,19 +9,15 @@ import api, { baseURL } from "./../../api/axios";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { openAuthenticatedFile } from "../../utils/fileDownloader";
+import { uploadOrUpdateDocuments } from "../../services/therapistServices";
 
-// ... inside your profileData state, ensure these exist:
-// governmentIdUrl: "",
-// licenseUrl: "",
-
-const DocumentVault = ({ profileData, setProfileData }) => {
+const DocumentVault = ({
+  profileData,
+  setProfileData,
+}) => {
   const [uploading, setUploading] = useState({ id: false, license: false });
 
   const handleFileUpload = async (e, type) => {
-    console.log(profileData);
-
-    return;
-
     const file = e.target.files[0];
     if (!file) return;
 
@@ -48,17 +44,18 @@ const DocumentVault = ({ profileData, setProfileData }) => {
         type === "license"
           ? "/therapist/upload-license"
           : "/therapist/upload-id";
-      const response = await api.post(endpoint, formData, {
+      const response = await uploadOrUpdateDocuments(endpoint, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      if (response.data.success) {
+      if (response.success) {
         // Update local state with the new URL returned from the server
         setProfileData((prev) => ({
           ...prev,
           [type === "license" ? "licenseUrl" : "governmentIdUrl"]:
-            response.data.url,
+            type === "license" ? response.data.licenseUrl : response.data.governmentIdUrl,
         }));
+
         toast.success(`${type === "license" ? "License" : "ID"} uploaded!`);
       }
     } catch (error) {
@@ -112,19 +109,34 @@ const DocumentVault = ({ profileData, setProfileData }) => {
             </p>
 
             {profileData.governmentIdUrl ? (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    openAuthenticatedFile(
-                      `${baseURL}/files/document/${profileData.governmentIdUrl.split("/").pop()}`,
-                      `document-${profileData.firstName?.toLowerCase() || "therapist"}-${new Date().getTime()}`,
-                    )
-                  }
-                  className="px-4 py-2 bg-teal-600 text-white rounded-xl text-[10px] font-black flex items-center gap-2 hover:bg-teal-700 transition-all"
-                >
-                  <Eye size={12} /> DOWNLOAD DOCUMENT
-                </button>
+              <div>
+                <p className="mb-2 p-2 bg-gray-100 text-gray-700 text-xs rounded-2xl truncate">
+                  {profileData.governmentIdUrl.split("/").pop()}
+                </p>
+                <div className="flex gap-2 flex-col sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openAuthenticatedFile(
+                        `${baseURL}/files/document/${profileData.governmentIdUrl.split("/").pop()}`,
+                        `document-${profileData.firstName?.toLowerCase() || "therapist"}-${new Date().getTime()}`,
+                      )
+                    }
+                    className="px-4 py-2 bg-teal-600 text-white rounded-xl text-[10px] font-black flex items-center gap-2 hover:bg-teal-700 transition-all"
+                  >
+                    <Eye size={12} /> DOWNLOAD DOCUMENT
+                  </button>
+
+                  <label className="cursor-pointer px-6 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black text-gray-600 hover:bg-gray-50 transition-all">
+                    {uploading.id ? "UPLOADING..." : "UPDATE"}
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, "id")}
+                      accept="image/*,.pdf"
+                    />
+                  </label>
+                </div>
               </div>
             ) : (
               <label className="cursor-pointer px-6 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black text-gray-600 hover:bg-gray-50 transition-all">
@@ -158,19 +170,33 @@ const DocumentVault = ({ profileData, setProfileData }) => {
             </p>
 
             {profileData.licenseUrl ? (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    openAuthenticatedFile(
-                      `${baseURL}/files/document/${profileData.licenseUrl.split("/").pop()}`,
-                      `license-${profileData.firstName?.toLowerCase() || "therapist"}-${new Date().getTime()}`,
-                    )
-                  }
-                  className="px-4 py-2 bg-teal-600 text-white rounded-xl text-[10px] font-black flex items-center gap-2 hover:bg-teal-700 transition-all"
-                >
-                  <Eye size={12} /> DOWNLOAD DOCUMENT
-                </button>
+              <div>
+                <p className="mb-2 p-2 bg-gray-100 text-gray-700 text-xs rounded-2xl truncate">
+                  {profileData.licenseUrl.split("/").pop()}
+                </p>
+                <div className="flex gap-2 flex-col sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openAuthenticatedFile(
+                        `${baseURL}/files/document/${profileData.licenseUrl.split("/").pop()}`,
+                        `license-${profileData.firstName?.toLowerCase() || "therapist"}-${new Date().getTime()}`,
+                      )
+                    }
+                    className="px-4 py-2 bg-teal-600 text-white rounded-xl text-[10px] font-black flex items-center gap-2 hover:bg-teal-700 transition-all"
+                  >
+                    <Eye size={12} /> DOWNLOAD DOCUMENT
+                  </button>
+                  <label className="cursor-pointer px-6 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black text-gray-600 hover:bg-gray-50 transition-all">
+                    {uploading.license ? "UPLOADING..." : "UPDATE"}
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, "license")}
+                      accept="image/*,.pdf"
+                    />
+                  </label>
+                </div>
               </div>
             ) : (
               <label className="cursor-pointer px-6 py-2 bg-white border border-gray-200 rounded-xl text-[10px] font-black text-gray-600 hover:bg-gray-50 transition-all">

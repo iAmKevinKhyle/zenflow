@@ -147,3 +147,13 @@ export const handleBooking = async (id, endpoint) => {
     throw error.response?.data || error.message;
   }
 };
+
+export const uploadOrUpdateDocuments = async (endpoint, data, headers) => {
+  try {
+    const response = await api.post(endpoint, data, headers);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};

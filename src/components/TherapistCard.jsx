@@ -7,17 +7,17 @@ import logo from "../assets/zenflow.svg";
 const TherapistCard = ({ therapist }) => {
   // Extracting data from the populated schema
   const { userId, specialties, experience, ratingAverage, _id } = therapist;
-  
+
   const mapSpecalty = (specialties) => {
     let spc = "";
     if (specialties?.length > 0) {
       specialties.forEach((s) => {
         spc += s.name + " | ";
-      })
-      return spc.slice(0, spc.lastIndexOf("|")).trim()
+      });
+      return spc.slice(0, spc.lastIndexOf("|")).trim();
     }
     return "General Practice";
-  }
+  };
 
   // Handling the possibility of multiple specialties
   // const primarySpecialty = specialties?.[0]?.name || "General Practice";
@@ -28,15 +28,23 @@ const TherapistCard = ({ therapist }) => {
     <div className="bg-white rounded-[32px] shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-300 border border-slate-100 overflow-hidden group">
       {/* Image Section */}
       <div className="relative h-56 bg-slate-100 overflow-hidden">
-        <img
-          src={`${baseURL}/public/avatar/${userId?.profileUrl?.split("/").pop()}`}
-          alt={`${userId?.firstName} ${userId?.lastName}`}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          onError={(e) => {
-            e.target.src = logo;
-            e.target.onerror = null;
-          }}
-        />
+        {userId?.profileUrl ? (
+          <img
+            src={`${baseURL}/public/avatar/${userId?.profileUrl?.split("/").pop()}`}
+            alt={`${userId?.firstName} ${userId?.lastName}`}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            onError={(e) => {
+              e.target.src = logo;
+              e.target.onerror = null;
+            }}
+          />
+        ) : (
+          <img
+            src={logo}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            alt="Profile"
+          />
+        )}
 
         {/* Floating Badges */}
         <div className="absolute top-4 left-4">
