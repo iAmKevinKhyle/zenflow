@@ -32,13 +32,16 @@ const TopUpModal = ({ onClose, onRefresh }) => {
 
     try {
       const res = await requestTopUp(data);
-      
-      toast.success(res?.message || "Please wait for admin approval. Your wallet will update shortly.")
 
-      setTimeout(() => {
+      if (res.success) {
+        toast.success(
+          res?.message ||
+            "Please wait for admin approval. Your wallet will update shortly.",
+        );
+
         onRefresh?.();
         onClose();
-      }, 2000);
+      }
     } catch (err) {
       toast.error(err.message || "Something went wrong.");
     } finally {

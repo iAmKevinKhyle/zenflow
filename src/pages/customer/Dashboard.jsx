@@ -11,6 +11,12 @@ import {
   ChevronRight,
   Loader2,
   AlertCircle,
+  ArrowDownLeft,
+  RotateCcw,
+  ArrowUpRight,
+  Send,
+  XCircle,
+  AlertTriangle,
 } from "lucide-react";
 import {
   getDashboardOverview,
@@ -76,6 +82,53 @@ const Dashboard = () => {
   if (loading) return <Loading />;
 
   const { user, upcomingBookings, recentTransactions } = data;
+
+  const miniTransactionConfig = {
+    topup: {
+      icon: <ArrowDownLeft size={14} />,
+      bg: "bg-green-50 text-green-600",
+      sign: "+",
+      amountColor: "text-green-600",
+    },
+    refund: {
+      icon: <RotateCcw size={14} />,
+      bg: "bg-green-50 text-green-600",
+      sign: "+",
+      amountColor: "text-green-600",
+    },
+    payment: {
+      icon: <ArrowUpRight size={14} />,
+      bg: "bg-red-50 text-red-600",
+      sign: "-",
+      amountColor: "text-red-600",
+    },
+    payout: {
+      icon: <Send size={14} />,
+      bg: "bg-red-50 text-red-600",
+      sign: "-",
+      amountColor: "text-red-600",
+    },
+  };
+
+  const miniStatusOverrides = {
+    rejected: {
+      icon: <XCircle size={14} />,
+      bg: "bg-red-100 text-red-500",
+      amountColor: "text-red-500",
+      sign: "",
+    },
+    failed: {
+      icon: <AlertTriangle size={14} />,
+      bg: "bg-red-50 text-red-500",
+      amountColor: "text-red-500",
+      sign: "",
+    },
+    pending: {
+      icon: <Clock size={14} />,
+      bg: "bg-orange-50 text-orange-500",
+      amountColor: "text-orange-500",
+    },
+  };
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
@@ -252,36 +305,51 @@ const Dashboard = () => {
             <h3 className="font-bold text-gray-900 mb-4 text-sm">
               Recent Activity
             </h3>
+
             <div className="space-y-4">
-              {recentTransactions.map((tx) => (
-                <div key={tx._id} className="flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`p-2 rounded-lg ${tx.type === "topup" || tx.type === "refund" ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}
-                    >
-                      {tx.type === "topup" || tx.type === "refund" ? (
-                        <Plus size={14} />
-                      ) : (
-                        <Clock size={14} />
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-gray-800 capitalize">
-                        {tx.type}
-                      </p>
-                      <p className="text-[10px] text-gray-400">
-                        {new Date(tx.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-xs font-black ${tx.type === "topup" || tx.type === "refund" ? "text-green-600" : "text-gray-900"}`}
+              {recentTransactions.map((tx) => {
+                const base = miniTransactionConfig[tx.type] || {
+                  icon: <Search size={14} />,
+                  bg: "bg-gray-50 text-gray-600",
+                  sign: "-",
+                  amountColor: "text-gray-900",
+                };
+
+                const override = miniStatusOverrides[tx.status];
+                const config = override ? { ...base, ...override } : base;
+
+                return (
+                  <div
+                    key={tx._id}
+                    className="flex justify-between items-center"
                   >
-                    {tx.type === "topup" || tx.type === "refund" ? "+" : "-"} ₱
-                    {tx.amount}
-                  </span>
-                </div>
-              ))}
+                    {/* LEFT */}
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${config.bg}`}>
+                        {config.icon}
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-bold text-gray-800 capitalize">
+                          {tx.type}
+                        </p>
+                        <p className="text-[10px] text-gray-400">
+                          {new Date(tx.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* RIGHT */}
+                    <span
+                      className={`text-xs font-black ${config.amountColor}`}
+                    >
+                      {config.sign && `${config.sign} `}₱
+                      {tx.amount.toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })}
+
               <Link
                 to="/history/transactions"
                 className="block text-center text-[10px] font-black text-teal-600 uppercase tracking-tighter pt-2 border-t border-gray-50"

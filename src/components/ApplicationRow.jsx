@@ -3,9 +3,7 @@ import { ChevronRight, Clock, FileText, MessageCircle } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
 
-const ApplicationRow = ({ app }) => {  
-  console.log(app);
-  
+const ApplicationRow = ({ app }) => {    
   return (
     <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md hover:border-teal-100 transition-all group">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
