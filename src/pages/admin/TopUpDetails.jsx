@@ -82,7 +82,7 @@ const TopUpDetails = () => {
         {/* Header & Navigation */}
         <div className="flex items-center justify-between mb-8">
           <Link
-            to="/admin/topup"
+            to={-1}
             className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest flex items-center gap-2"
           >
             <ChevronLeft size={16} /> Back to Requests

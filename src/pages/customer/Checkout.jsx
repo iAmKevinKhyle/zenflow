@@ -233,7 +233,7 @@ const Checkout = () => {
                       Your Balance
                     </p>
                     <p className="text-xl font-black text-gray-900">
-                      ₱{user.walletBalance.toLocaleString()}
+                      ₱{user?.walletBalance?.toLocaleString() || 0}
                     </p>
                   </div>
                 </div>
@@ -285,7 +285,7 @@ const Checkout = () => {
 
               {!hasEnoughBalance && (
                 <button
-                  onClick={() => navigate("/wallet")}
+                  onClick={() => navigate("/dashboard")}
                   className="w-full mt-4 text-teal-600 text-sm font-bold hover:underline"
                 >
                   Top up your wallet
