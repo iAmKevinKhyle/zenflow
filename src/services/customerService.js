@@ -126,9 +126,9 @@ export const getDashboardOverview = async () => {
   }
 };
 
-export const requestTopUp = async () => {
+export const requestTopUp = async (data) => {  
   try {
-    const response = await api.get("/customer/topup", data, {
+    const response = await api.post("/customer/topup", data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 

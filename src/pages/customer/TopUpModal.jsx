@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X, Upload, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import axios from "axios"; // or your preferred api instance
 import { requestTopUp } from "../../services/customerService";
+import toast from "react-hot-toast";
 
 const TopUpModal = ({ onClose, onRefresh }) => {
   const [formData, setFormData] = useState({
@@ -11,8 +12,6 @@ const TopUpModal = ({ onClose, onRefresh }) => {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("idle"); // idle | success | error
-  const [errorMsg, setErrorMsg] = useState("");
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
@@ -25,7 +24,6 @@ const TopUpModal = ({ onClose, onRefresh }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMsg("");
 
     const data = new FormData();
     data.append("amount", formData.amount);
@@ -33,38 +31,20 @@ const TopUpModal = ({ onClose, onRefresh }) => {
     data.append("proofImage", file);
 
     try {
-      await requestTopUp(data);
-      setStatus("success");
-      // Refresh dashboard data after a short delay
+      const res = await requestTopUp(data);
+      
+      toast.success(res?.message || "Please wait for admin approval. Your wallet will update shortly.")
+
       setTimeout(() => {
         onRefresh?.();
         onClose();
       }, 2000);
     } catch (err) {
-      setStatus("error");
-      setErrorMsg(err.response?.data?.message || "Something went wrong.");
+      toast.error(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
   };
-
-  if (status === "success") {
-    return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-[40px] p-10 max-w-sm w-full text-center animate-in zoom-in-95 duration-300">
-          <div className="w-20 h-20 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 size={40} />
-          </div>
-          <h2 className="text-2xl font-black text-gray-900 mb-2">
-            Request Sent!
-          </h2>
-          <p className="text-gray-500 font-medium">
-            Please wait for admin approval. Your wallet will update shortly.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6">
@@ -88,12 +68,6 @@ const TopUpModal = ({ onClose, onRefresh }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-8 pt-4 space-y-5">
-          {status === "error" && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-2xl flex items-center gap-3 text-sm font-bold">
-              <AlertCircle size={18} /> {errorMsg}
-            </div>
-          )}
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">
