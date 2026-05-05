@@ -11,23 +11,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { isMaintenanceMode } from "../services/adminService";
 
-const Footer = ({ userRole = "customer" }) => {
+const Footer = ({ userRole = "customer", isMaintenance = false }) => {
+  if (isMaintenance && userRole !== "admin") return;
+
   const currentYear = new Date().getFullYear();
-  const [isMaintenance, setIsMaintenance] = useState(false);
-
-  useEffect(() => {
-    fetchMode();
-  }, []);
-
-  const fetchMode = async () => {
-    try {
-      const response = await isMaintenanceMode();
-
-      setIsMaintenance(response?.isMaintenance);
-    } catch (err) {
-      console.error("Failed to fetch mode", err);
-    }
-  };
 
   // 1. THE RICH CUSTOMER FOOTER
   const CustomerFooter = () => (

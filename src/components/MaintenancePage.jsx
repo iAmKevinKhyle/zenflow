@@ -45,16 +45,6 @@ const MaintenancePage = ({ message }) => {
             </span>
           </div>
         </div>
-
-        {/* Secret Admin Link (Optional) */}
-        <div className="pt-8">
-          <a 
-            href="/auth/admin" 
-            className="text-[10px] font-bold text-slate-300 uppercase tracking-widest hover:text-indigo-400 transition-colors"
-          >
-            Administrator Login
-          </a>
-        </div>
       </div>
     </div>
   );

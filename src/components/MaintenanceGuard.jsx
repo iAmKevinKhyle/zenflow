@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 
-const MaintenanceGuard = ({ isMaintenance, userRole }) => {
+const MaintenanceGuard = ({ isMaintenance, userRole }) => {  
   // If maintenance is ON and the user is NOT an admin, block access
   if (isMaintenance && userRole !== 'admin') {
     return <Navigate to="/maintenance" replace />;

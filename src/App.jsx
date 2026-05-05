@@ -58,7 +58,7 @@ function App() {
       try {
         const res = await isMaintenanceMode();
 
-        setIsMaintenance(res.maintenanceMode);
+        setIsMaintenance(res.isMaintenance);
       } catch (err) {
         console.error("Status check failed");
       }
@@ -69,9 +69,8 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <MainLayout isLoggedIn={isLoggedIn} userRole={userRole}>
+      <MainLayout isLoggedIn={isLoggedIn} userRole={userRole} isMaintenance={isMaintenance}>
         <Routes>
-          <Route path="/maintenance" element={<MaintenancePage />} />
           <Route
             path="/auth/admin"
             element={
@@ -80,6 +79,8 @@ function App() {
               </PublicRoute>
             }
           />
+          
+          <Route path="/maintenance" element={<MaintenancePage />} />
 
           <Route
             element={

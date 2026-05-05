@@ -5,7 +5,9 @@ import logo from "../assets/zenflow.svg";
 import { useAuth } from "../context/AuthContext";
 import ConfirmModal from "./ConfirmModal";
 
-const Header = ({ isLoggedIn = false, userRole = "customer" }) => {
+const Header = ({ isLoggedIn = false, userRole = "customer", isMaintenance = false }) => {
+  if (isMaintenance && userRole !== "admin") return;
+
   const [isOpen, setIsOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
