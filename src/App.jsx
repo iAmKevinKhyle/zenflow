@@ -79,8 +79,8 @@ function App() {
               </PublicRoute>
             }
           />
-          
-          <Route path="/maintenance" element={<MaintenancePage />} />
+
+          <Route path="/maintenance" element={<MaintenancePage  isMaintenance={isMaintenance} userRole={userRole}/>} />
 
           <Route
             element={

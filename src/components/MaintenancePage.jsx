@@ -1,7 +1,15 @@
 import React from 'react';
 import { Settings, Hammer, Clock, ShieldCheck } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 
-const MaintenancePage = ({ message }) => {
+const MaintenancePage = ({ message, isMaintenance, userRole }) => {
+  if (!isMaintenance) {
+    if (userRole !== "customer") {
+      return <Navigate to={`/${userRole}/dashboard`}/>
+    }
+    return <Navigate to={"/dashboard"}/>
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <div className="max-w-xl w-full text-center space-y-8 animate-in fade-in zoom-in duration-500">

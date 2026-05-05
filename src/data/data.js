@@ -1,4 +1,5 @@
 export const SPECIALTIES = [
+  "General Practice",
   "Aromatherapy",
   "Thai Massage",
   "Swedish Massage",
