@@ -11,6 +11,7 @@ import {
   UserKey,
   User,
   UserCheck,
+  UserPlus,
 } from "lucide-react";
 import DataTable from "../../components/DataTable";
 import axios from "axios";
@@ -24,6 +25,7 @@ import UserDetails from "./UserDetails";
 import { useNavigate } from "react-router-dom";
 import ConfirmModal from "../../components/ConfirmModal";
 import StatusModal from "../../components/StatusModal";
+import AddUserModal from "./AddUserModal";
 
 const UsersPage = () => {
   const [filterRole, setFilterRole] = useState("all");
@@ -43,6 +45,7 @@ const UsersPage = () => {
     hasNextPage: false,
     hasPrevPage: false,
   });
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -87,7 +90,7 @@ const UsersPage = () => {
           </div>
           <div>
             <p className="font-bold text-gray-900">{`${user?.firstName || "No Name"} ${user?.lastName || ""}`}</p>
-            <p className="text-xs text-gray-400">{user.email}</p>
+            <p className="text-xs text-gray-400 max-w-[175px] truncate">{user.email}</p>
           </div>
         </div>
       ),
@@ -248,18 +251,31 @@ const UsersPage = () => {
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Header & Controls */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10">
-          <div>
-            <h1 className="text-3xl font-black text-gray-900 tracking-tight">
-              User Management
-            </h1>
-            <p className="text-gray-500 font-medium">
-              View and manage all registered accounts on the platform.
-            </p>
+        <div className="flex flex-col gap-8 mb-10">
+          {/* Top Row: Title and Add Button */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h1 className="text-3xl font-black text-gray-900 tracking-tight">
+                User Management
+              </h1>
+              <p className="text-gray-500 font-medium">
+                View and manage all registered accounts on the platform.
+              </p>
+            </div>
+
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-2xl font-bold shadow-lg shadow-teal-100 hover:bg-teal-700 transition"
+            >
+              <UserPlus size={20} />
+              <span>Add New User</span>
+            </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-            <div className="relative flex-1 sm:w-80">
+          {/* Bottom Row: Search and Filters */}
+          <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            {/* Search Input */}
+            <div className="relative flex-1 max-w-md">
               <Search
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                 size={18}
@@ -272,12 +288,14 @@ const UsersPage = () => {
                 className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition shadow-sm"
               />
             </div>
-            <div className="flex justify-between bg-white p-1 rounded-2xl border border-gray-200 shadow-sm">
+
+            {/* Role Filters */}
+            <div className="flex overflow-x-auto no-scrollbar bg-white p-1 rounded-2xl border border-gray-200 shadow-sm">
               {["all", "admin", "customer", "therapist"].map((role) => (
                 <button
                   key={role}
                   onClick={() => setFilterRole(role)}
-                  className={`px-6 py-2 rounded-xl text-xs font-bold transition-all capitalize ${
+                  className={`flex-1 sm:flex-none px-6 py-2 rounded-xl text-xs font-bold transition-all capitalize whitespace-nowrap ${
                     filterRole === role
                       ? "bg-teal-600 text-white shadow-md"
                       : "text-gray-500 hover:bg-gray-50"
@@ -355,6 +373,18 @@ const UsersPage = () => {
           onClose={() => setShowSuccess({})}
         />
       )}
+
+      <AddUserModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={async () => {
+          await fetchUsers({
+            page: pagination.page,
+            role: filterRole,
+            search: search,
+          });
+        }}
+      />
     </div>
   );
 };

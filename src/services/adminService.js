@@ -140,3 +140,13 @@ export const isMaintenanceMode = async () => {
     throw error.response?.data || error.message;
   }
 };
+
+export const createNewUser = async (userData) => {
+  try {
+    const response = await api.post("/admin/create-user", userData);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Network Error" };
+  }
+};
