@@ -30,7 +30,7 @@ const LoginCustomer = () => {
     setError("");
 
     try {
-      const data = await login(loginInfo.email, loginInfo.password);
+      const data = await login(loginInfo.email, loginInfo.password, "customer");
 
       if (data.success) {
         loginContext(data.user, data.token);

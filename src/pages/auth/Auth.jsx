@@ -30,7 +30,7 @@ const Auth = () => {
     e.preventDefault();
 
     try {
-      const data = await login(loginInfo.email, loginInfo.password);
+      const data = await login(loginInfo.email, loginInfo.password, "admin");
 
       if (data.user.role === "admin") {
         loginContext(data.user, data.token);
