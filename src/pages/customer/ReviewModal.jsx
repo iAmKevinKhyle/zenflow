@@ -22,9 +22,8 @@ const ReviewModal = ({ booking, onClose, onSuccess }) => {
       });
       onSuccess();
       onClose();
-      console.log(res);
-      
-      toast.success(res.success)
+
+      toast.success(res.message);
     } catch (err) {
       console.error("Review error:", err);
       toast.error(err.response?.data?.message || "Failed to submit review.");
@@ -48,7 +47,7 @@ const ReviewModal = ({ booking, onClose, onSuccess }) => {
             Rate your Session
           </h2>
           <p className="text-gray-500 font-medium">
-            How was your experience with {booking.therapistId.fullName}?
+            How was your experience with {booking.therapistId.firstName}?
           </p>
         </div>
 
@@ -76,11 +75,14 @@ const ReviewModal = ({ booking, onClose, onSuccess }) => {
 
         <textarea
           placeholder="What did you like or what can be improved?"
-          className="w-full bg-gray-50 border-none rounded-2xl p-4 text-sm font-medium mb-6 focus:ring-2 focus:ring-teal-500 min-h-[120px] resize-none"
+          className="w-full bg-gray-50 border-none rounded-2xl p-4 text-sm font-medium mb-4 focus:ring-2 focus:ring-teal-500 min-h-[120px] resize-none"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
 
+        <div className="bg-orange-100 mb-3 text-orange-600 p-1 rounded-xl text-xs text-center">
+          Warning: You can only rate one time per completed booking.
+        </div>
         <button
           disabled={rating === 0 || submitting}
           onClick={handleSubmit}
