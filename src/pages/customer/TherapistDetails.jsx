@@ -159,8 +159,9 @@ const TherapistDetails = () => {
                 <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                   {scheduleMatrix.map((day, idx) => (
                     <button
-                      key={day.date}
-                      onClick={() => {
+                    key={day.date}
+                    onClick={() => {
+                        console.log(day.date, day.displayDate);
                         setSelectedDateIndex(idx);
                         setSelectedTime(null);
                       }}

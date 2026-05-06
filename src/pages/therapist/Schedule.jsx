@@ -7,6 +7,7 @@ import {
   MoreVertical,
   Calendar as CalendarIcon,
   Filter,
+  RefreshCw,
 } from "lucide-react";
 import { getSchedule, removeBlock } from "../../services/therapistServices";
 import toast from "react-hot-toast";
@@ -19,6 +20,7 @@ const Schedule = () => {
   const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
   const [showUnblockConfirmModal, setShowUnblockConfirmModal] = useState(false);
   const [unBlockLoading, setUnblockLoading] = useState(false);
+  const [hasRefresh, setHasRefresh] = useState(false);
   const [selectedBlockId, setSelectedBlockId] = useState("");
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0],
@@ -42,11 +44,18 @@ const Schedule = () => {
   useEffect(() => {
     loadSchedule();
     // todo: fix time zone conflict
-  }, [selectedDate]);
+  }, [selectedDate, hasRefresh]);
 
   const loadSchedule = async () => {
-    const res = await getSchedule(selectedDate, selectedDate);
-    if (res.success) setScheduleData(res.data);
+    try {
+      const res = await getSchedule(selectedDate, selectedDate);
+      if (res.success) {
+        setScheduleData(res.data);
+        toast.success("Schedule reloaded.")
+      };
+    } catch (error) {
+      toast.error(error.message || "Failed to load schedule");
+    }
   };
 
   const generateDays = () => {
@@ -74,7 +83,7 @@ const Schedule = () => {
 
   const handleUnblock = (blockId) => {
     setShowUnblockConfirmModal(true);
-    setSelectedBlockId(blockId)
+    setSelectedBlockId(blockId);
   };
 
   const processUnblock = async () => {
@@ -87,8 +96,8 @@ const Schedule = () => {
       toast.error("Failed to unblock");
     } finally {
       setUnblockLoading(false);
-      setSelectedBlockId("")
-      setShowUnblockConfirmModal(false)
+      setSelectedBlockId("");
+      setShowUnblockConfirmModal(false);
     }
   };
 
@@ -107,9 +116,13 @@ const Schedule = () => {
             </h1>
           </div>
           <div className="flex gap-2">
-            {/* <button className="p-3 bg-white border border-gray-100 rounded-2xl text-gray-600 hover:bg-gray-100 transition">
-              <Filter size={20} />
-            </button> */}
+            <button
+              onClick={() => setHasRefresh(!hasRefresh)}
+              title="Refresh"
+              className="p-3 bg-white border border-gray-100 rounded-2xl text-gray-600 hover:bg-gray-100 transition"
+            >
+              <RefreshCw size={20} />
+            </button>
             <button
               onClick={() => {
                 setPrefilledStart("09:00");

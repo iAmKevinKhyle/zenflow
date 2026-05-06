@@ -150,3 +150,15 @@ export const createNewUser = async (userData) => {
     throw error.response?.data || { message: "Network Error" };
   }
 };
+
+export const changePassword = async (passwordData) => {
+  try {
+    const response = await api.patch("/admin/change-password", passwordData);
+    
+    return response.data;
+  } catch (error) {
+    // Standardizing the error message for the UI
+    const message = error.response?.data?.message || "Something went wrong. Please try again.";
+    throw new Error(message);
+  }
+};
