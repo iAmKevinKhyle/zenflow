@@ -13,10 +13,10 @@ export const login = async (email, password) => {
 export const changePasswordService = async (passwordData) => {
   try {
     const response = await api.patch("/auth/change-password", passwordData);
+    
     return response.data;
   } catch (error) {
-    // Standardizing the error message for the UI
-    const message = error.response?.data?.message || "Something went wrong. Please try again.";
+    const message = error.response?.data?.error || error.response?.data?.message || "Something went wrong. Please try again.";
     throw new Error(message);
   }
 };

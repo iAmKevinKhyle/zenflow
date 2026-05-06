@@ -10,6 +10,7 @@ import {
   Plus,
   Globe,
   Calendar,
+  Key,
 } from "lucide-react";
 import logo from "../../assets/zenflow.svg";
 import {
@@ -22,11 +23,13 @@ import DocumentVault from "./DocumentVault";
 import UploadModal from "./UploadModal";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
 import { SPECIALTIES } from "../../data/data";
+import ChangePasswordForm from "../../components/ChangePasswordForm";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [profileData, setProfileData] = useState({
     // From User Schema
     firstName: "",
@@ -182,7 +185,7 @@ const TherapistProfile = () => {
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Header Section */}
-        <div className="flex justify-between items-end mb-8">
+        <div className="flex justify-between mb-8 flex-col md:flex-row gap-2">
           <div>
             <h1 className="text-3xl font-black text-gray-900 tracking-tight">
               Public Profile
@@ -191,19 +194,30 @@ const TherapistProfile = () => {
               Synced with your professional credentials.
             </p>
           </div>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="bg-teal-600 text-white px-8 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-teal-700 transition shadow-lg shadow-teal-100 disabled:opacity-50"
-          >
-            {isSaving ? (
-              "Updating..."
-            ) : (
-              <>
-                <Save size={18} /> Save Profile
-              </>
-            )}
-          </button>
+          <div className="flex gap-3 mt-4 flex-1">
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                setShowSecurityModal(true);
+              }}
+              className="bg-orange-600 flex-1 justify-center text-white px-8 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-orange-700 transition shadow-lg shadow-orange-100 disabled:opacity-50"
+            >
+              <Key size={18} /> Change Password
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="bg-teal-600 flex-1 justify-center text-white px-8 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-teal-700 transition shadow-lg shadow-teal-100 disabled:opacity-50"
+            >
+              {isSaving ? (
+                "Updating..."
+              ) : (
+                <>
+                  <Save size={18} /> Save Profile
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="space-y-8">
@@ -470,10 +484,21 @@ const TherapistProfile = () => {
         isOpen={isAvatarModalOpen}
         onClose={() => {
           setIsAvatarModalOpen(false);
-          setPreviewUrl(null); // Clear preview on close
+          setPreviewUrl(null);
         }}
         onUpload={handleAvatarUpload}
       />
+
+      {showSecurityModal && (
+        <ChangePasswordForm
+          isOpen={showSecurityModal}
+          onSuccess={() => {
+            toast.success("Password changed successfully!");
+            setShowSecurityModal(false);
+          }}
+          onClose={() => setShowSecurityModal(false)}
+        />
+      )}
     </div>
   );
 };

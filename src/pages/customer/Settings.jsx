@@ -21,6 +21,8 @@ import {
 import AddressModal from "../../components/AddressModal";
 import Empty from "../../components/Empty";
 import ConfirmModal from "../../components/ConfirmModal";
+import ChangePasswordForm from "../../components/ChangePasswordForm";
+import toast from "react-hot-toast/headless";
 
 const Settings = () => {
   const [profile, setProfile] = useState({
@@ -45,12 +47,7 @@ const Settings = () => {
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [actionModalType, setActionModalType] = useState("");
   const [loading, setLoading] = useState(true);
-  // const [newAddress, setNewAddress] = useState({
-  //   label: "",
-  //   street: "",
-  //   barangay: "",
-  //   city: "",
-  // });
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
 
   useEffect(() => {
     fetchUserProfile();
@@ -100,7 +97,7 @@ const Settings = () => {
       if (res.success) {
         setAddresses(res.data);
         setAdressSuccess("New address has been added successfully!");
-      } 
+      }
     } catch (error) {
       setAdressError(error);
     } finally {
@@ -243,10 +240,19 @@ const Settings = () => {
                   className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none"
                 />
               </div>
-              <div className="md:col-span-2 flex justify-end">
+              <div className="md:col-span-2 flex flex-col sm:flex-row justify-between gap-2">
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowSecurityModal(true);
+                  }}
+                  className="bg-orange-600 justify-center text-center text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-orange-700 transition"
+                >
+                  <Save size={18} /> Change Password
+                </button>
                 <button
                   type="submit"
-                  className="bg-teal-600 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-teal-700 transition"
+                  className="bg-teal-600 justify-center text-center text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-teal-700 transition"
                 >
                   {isProfileSaving ? (
                     "Saving..."
@@ -377,6 +383,17 @@ const Settings = () => {
             setSelectedAddressId("");
           }}
           variant={actionModalType === "default" ? "primary" : "danger"}
+        />
+      )}
+
+      {showSecurityModal && (
+        <ChangePasswordForm
+          isOpen={showSecurityModal}
+          onSuccess={() => {
+            toast.success("Password changed successfully!");
+            setShowSecurityModal(false);
+          }}
+          onClose={() => setShowSecurityModal(false)}
         />
       )}
     </div>

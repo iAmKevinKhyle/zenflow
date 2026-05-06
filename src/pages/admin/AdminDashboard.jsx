@@ -9,9 +9,11 @@ import {
   Users,
   ShoppingBag,
   Wallet,
+  KeySquare,
 } from "lucide-react";
 import api from "../../api/axios";
 import {
+  changePassword,
   getDashboardStats,
   isMaintenanceMode,
   toggleMaintenanceMode,
@@ -21,6 +23,8 @@ import Loading from "../../components/Loading";
 import { generateRevenueReport } from "../../utils/reportGenerator";
 import DecisionModal from "../../components/DecisionModal";
 import StatusModal from "../../components/StatusModal";
+import ChangePasswordForm from "../../components/ChangePasswordForm";
+import toast from "react-hot-toast";
 
 const AdminDashboard = () => {
   const [data, setData] = useState(null);
@@ -29,6 +33,7 @@ const AdminDashboard = () => {
   const [isMaintenance, setIsMaintenance] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [statusFeedback, setStatusFeedback] = useState(null);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
 
   useEffect(() => {
     fetchStats();
@@ -243,6 +248,15 @@ const AdminDashboard = () => {
           <h3 className="font-bold text-gray-900 mb-6">Quick Actions</h3>
           <div className="space-y-3 flex sm:flex-row flex-col gap-2">
             <button
+              onClick={() => setShowSecurityModal(true)}
+              className="w-full py-3 px-4 m-0 bg-orange-50 text-orange-700 rounded-xl font-bold text-xs text-left hover:bg-orange-100 hover:text-orange-600 transition flex items-center gap-2"
+            >
+              <span className="text-[10px] bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                <KeySquare size={12} />
+              </span>
+              <span>Change Password</span>
+            </button>
+            <button
               onClick={handleDownloadReport}
               className="w-full py-3 px-4 m-0 bg-slate-50 text-slate-700 rounded-xl font-bold text-xs text-left hover:bg-indigo-50 hover:text-indigo-600 transition flex items-center gap-2"
             >
@@ -296,6 +310,18 @@ const AdminDashboard = () => {
           title={statusFeedback.title}
           message={statusFeedback.message}
           onClose={() => setStatusFeedback(null)}
+        />
+      )}
+
+      {showSecurityModal && (
+        <ChangePasswordForm
+          isOpen={showSecurityModal}
+          onSuccess={() => {
+            toast.success("Password changed successfully!");
+            setShowSecurityModal(false);
+          }}
+          onClose={() => setShowSecurityModal(false)}
+          service={changePassword}
         />
       )}
     </div>
