@@ -181,3 +181,15 @@ export const upsertReview = async (data) => {
     throw error.response?.data || error.message;
   }
 };
+
+export const uploadAvatar = async (formData) => {
+  try {
+    const response = await api.post("/users/upload-avatar", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: "Failed" };
+  }
+};

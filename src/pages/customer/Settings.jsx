@@ -10,6 +10,7 @@ import {
   X,
   AlertCircle,
   SaveIcon,
+  Camera,
 } from "lucide-react";
 import {
   addNewAddress,
@@ -17,12 +18,15 @@ import {
   removeAddress,
   setDefaultAddress,
   updateMyProfile,
+  uploadAvatar,
 } from "../../services/customerService";
 import AddressModal from "../../components/AddressModal";
 import Empty from "../../components/Empty";
 import ConfirmModal from "../../components/ConfirmModal";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
 import toast from "react-hot-toast/headless";
+import UploadModal from "../therapist/UploadModal";
+import AuthenticatedImage from "../../components/AuthenticatedImage";
 
 const Settings = () => {
   const [profile, setProfile] = useState({
@@ -48,6 +52,8 @@ const Settings = () => {
   const [actionModalType, setActionModalType] = useState("");
   const [loading, setLoading] = useState(true);
   const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
     fetchUserProfile();
@@ -153,6 +159,15 @@ const Settings = () => {
     }, 3000);
   };
 
+  const handleAvatarUpload = async (formData) => {
+    const response = await uploadAvatar(formData);
+
+    if (response.success) {
+      setProfile({ ...profile, profileUrl: response.data.profileUrl });
+      toast.success("Profile updated!");
+    }
+  };
+
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
@@ -163,9 +178,25 @@ const Settings = () => {
         <div className="space-y-8">
           {/* SECTION 1: PERSONAL PROFILE */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
-                <User size={20} />
+            <div className="flex justify-between items-start flex-col-reverse sm:flex-row gap-3 mb-4">
+              <div className="relative group">
+                <div className="w-32 h-32 rounded-3xl bg-teal-50 flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
+                  {profile?.profileUrl ? (
+                    <AuthenticatedImage
+                      path={`/files/profile/${profile?.profileUrl.split("/").pop()}`}
+                      className="w-full h-full object-cover"
+                      alt="Profile picture"
+                    />
+                  ) : (
+                    <User size={48} className="text-teal-200" />
+                  )}
+                </div>
+                <button
+                  onClick={() => setIsAvatarModalOpen(true)}
+                  className="absolute -bottom-2 -right-2 p-2 bg-white rounded-xl shadow-md text-teal-600 hover:text-teal-700 transition border border-gray-50"
+                >
+                  <Camera size={20} />
+                </button>
               </div>
               <h2 className="text-xl font-bold text-gray-900">
                 Personal Information
@@ -396,6 +427,15 @@ const Settings = () => {
           onClose={() => setShowSecurityModal(false)}
         />
       )}
+
+      <UploadModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => {
+          setIsAvatarModalOpen(false);
+          setPreviewUrl(null);
+        }}
+        onUpload={handleAvatarUpload}
+      />
     </div>
   );
 };
