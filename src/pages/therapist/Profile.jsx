@@ -24,6 +24,7 @@ import UploadModal from "./UploadModal";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
 import { SPECIALTIES } from "../../data/data";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
+import { validateUserUpdate } from "../../utils/validators";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
@@ -99,6 +100,16 @@ const TherapistProfile = () => {
       return toast.error("Please set a price for all specialties.");
     }
 
+    const { isValid, errors } = validateUserUpdate({
+      ...profileData,
+      role: "therapist",
+    });
+
+    if (!isValid) {
+      toast.error(Object.values(errors)[0], { duration: 3000 });
+      return;
+    }
+    
     setIsSaving(true);
     try {
       const result = await updateTherapistProfile(profileData);
@@ -284,7 +295,7 @@ const TherapistProfile = () => {
                       type="tel"
                       value={profileData.phoneNumber || ""}
                       onChange={handleChange}
-                      pattern="^09\d{9}$"
+                      maxLength={11}
                       title="Enter a valid PH number (e.g. 09171234567)"
                       placeholder="0917XXXXXXX"
                       className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
@@ -297,6 +308,7 @@ const TherapistProfile = () => {
                     <input
                       name="experience"
                       type="number"
+                      min={0}
                       value={profileData.experience || 0}
                       onChange={handleChange}
                       className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 font-bold text-slate-700"
@@ -450,6 +462,7 @@ const TherapistProfile = () => {
                           onChange={(e) =>
                             handlePriceChange(index, e.target.value)
                           }
+                          min={100}
                           onScroll={(e) => e.preventDefault()}
                           className="w-24 outline-none font-black text-slate-700 text-base bg-transparent"
                         />

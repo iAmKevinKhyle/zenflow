@@ -27,6 +27,7 @@ import ChangePasswordForm from "../../components/ChangePasswordForm";
 import toast from "react-hot-toast/headless";
 import UploadModal from "../therapist/UploadModal";
 import AuthenticatedImage from "../../components/AuthenticatedImage";
+import { validateUserUpdate } from "../../utils/validators";
 
 const Settings = () => {
   const [profile, setProfile] = useState({
@@ -77,6 +78,17 @@ const Settings = () => {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setIsProfileSaving(true);
+
+    const { isValid, errors } = validateUserUpdate(profile);
+
+    if (!isValid) {
+      setProfileError(Object.values(errors)[0]);
+
+      setTimeout(() => {
+        setProfileError("");
+      }, 5000);
+      return;
+    }
 
     try {
       const res = await updateMyProfile(profile);
@@ -265,6 +277,7 @@ const Settings = () => {
                 <input
                   type="text"
                   value={profile.phoneNumber}
+                  maxLength={11}
                   onChange={(e) =>
                     setProfile({ ...profile, phoneNumber: e.target.value })
                   }

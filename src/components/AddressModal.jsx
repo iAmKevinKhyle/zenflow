@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { X, MapPin, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import {
+  X,
+  MapPin,
+  AlertCircle,
+  Loader2,
+  Info,
+  Navigation2,
+} from "lucide-react";
 
 const AddressModal = ({
   setShowAddressModal,
@@ -10,49 +17,67 @@ const AddressModal = ({
     label: "Home",
     street: "",
     barangay: "",
-    city: "Quezon City",
+    city: "Cavite",
   });
-  const [position, setPosition] = useState({ latitude: null, longitude: null });
+
+  const [position, setPosition] = useState({ latitude: "", longitude: "" });
+  const [isManual, setIsManual] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!navigator.geolocation) {
-      setError("Geolocation is not supported by your browser");
+      handleGeoError("Geolocation not supported");
       return;
     }
 
     const handleSuccess = (pos) => {
       const { latitude, longitude } = pos.coords;
       setPosition({ latitude, longitude });
+      setIsFetching(false);
+      setError(null);
     };
 
     const handleError = (err) => {
-      setError(err.message + ", Coordinates are required");
+      handleGeoError(err.message);
     };
 
-    navigator.geolocation.getCurrentPosition(handleSuccess, handleError);
+    navigator.geolocation.getCurrentPosition(handleSuccess, handleError, {
+      timeout: 60000,
+    });
   }, []);
+
+  const handleGeoError = (msg) => {
+    setError(msg);
+    setIsFetching(false);
+    setIsManual(true); // Automatically switch to manual if GPS fails
+  };
 
   const onFormSubmit = (e) => {
     e.preventDefault();
-    setShowAddressModal(false)
 
-    // 1. Construct the full address string from granular inputs
     const fullAddressString = `${newAddress.street}, Brgy. ${newAddress.barangay}, ${newAddress.city}`;
 
-    // 2. Format the data to match your Mongoose schema
     const payload = {
       label: newAddress.label,
       address: fullAddressString,
-      coordinates: [position.longitude, position.latitude],
-    };    
+      coordinates: [
+        parseFloat(position.longitude),
+        parseFloat(position.latitude),
+      ],
+    };
 
     handleSaveAddress(payload);
+    setShowAddressModal(false);
   };
+
+  const inputClasses =
+    "w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none transition-all font-medium text-slate-700 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10 text-sm";
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl relative animate-in fade-in zoom-in duration-200 border border-slate-100">
+      <div className="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl relative animate-in fade-in zoom-in duration-200 border border-slate-100 max-h-[90vh] overflow-y-auto no-scrollbar">
+        {/* Header */}
         <button
           onClick={() => setShowAddressModal(false)}
           className="absolute top-6 right-6 text-slate-400 hover:text-slate-900 transition-colors p-2 hover:bg-slate-50 rounded-full"
@@ -60,138 +85,165 @@ const AddressModal = ({
           <X size={20} />
         </button>
 
-        <div className="flex items-center gap-3 mb-2">
+        <div className="flex items-center gap-3 mb-6">
           <div className="p-2 bg-teal-50 text-teal-600 rounded-xl">
             <MapPin size={20} />
           </div>
-          <h2 className="text-2xl font-black text-slate-900">Where to?</h2>
+          <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+            Where to?
+          </h2>
         </div>
 
-        <form className="space-y-5" onSubmit={onFormSubmit}>
-          {/* Label Input */}
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">
-              Location Label
-            </label>
-            <input
-              required
-              type="text"
-              className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-bold text-slate-700"
-              placeholder="e.g. Home, Office, Hotel"
-              value={newAddress.label}
-              onChange={(e) =>
-                setNewAddress({ ...newAddress, label: e.target.value })
-              }
-            />
-          </div>
-
-          {/* Street Input */}
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">
-              Street / Unit / Building
-            </label>
-            <input
-              required
-              type="text"
-              className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-slate-600"
-              placeholder="Unit 12A, Sun Residences"
-              value={newAddress.street}
-              onChange={(e) =>
-                setNewAddress({ ...newAddress, street: e.target.value })
-              }
-            />
-          </div>
-
-          {/* Barangay & City Grid */}
+        <form className="space-y-4" onSubmit={onFormSubmit}>
+          {/* Label */}
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">
-                Barangay
-              </label>
+            <InputWrapper label="Location Label">
               <input
                 required
                 type="text"
-                className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 transition-all font-medium"
-                placeholder="Brgy. 123"
-                value={newAddress.barangay}
+                className={inputClasses}
+                placeholder="Home, Office..."
+                value={newAddress.label}
                 onChange={(e) =>
-                  setNewAddress({ ...newAddress, barangay: e.target.value })
+                  setNewAddress({ ...newAddress, label: e.target.value })
                 }
               />
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">
-                City
-              </label>
+            </InputWrapper>
+            <InputWrapper label="City">
               <select
                 required
                 value={newAddress.city}
                 onChange={(e) =>
                   setNewAddress({ ...newAddress, city: e.target.value })
                 }
-                className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500/20 transition-all font-bold text-slate-700"
+                className={inputClasses}
               >
-                <option value="Cavite">Cavite</option>
-                <option value="Laguna">Laguna</option>
-                <option value="Batangas">Batangas</option>
-                <option value="Rizal">Rizal</option>
-                <option value="Quezon">Quezon</option>
+                {["Cavite", "Laguna", "Batangas", "Rizal", "Quezon"].map(
+                  (c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ),
+                )}
               </select>
-            </div>
+            </InputWrapper>
           </div>
-          <div className="mt-4 p-4 bg-slate-50 border border-slate-100 rounded-2xl transition-all">
-            <div className="flex items-center gap-3">
-              {/* Icon Container */}
-              <div
-                className={`p-2 rounded-xl ${
-                  error
-                    ? "bg-red-100 text-red-600"
-                    : position.latitude
-                      ? "bg-teal-100 text-teal-600"
-                      : "bg-indigo-100 text-indigo-600"
-                }`}
+
+          <InputWrapper label="Street / Unit / Building">
+            <input
+              required
+              type="text"
+              className={inputClasses}
+              placeholder="Unit 12A, Sun Residences"
+              value={newAddress.street}
+              onChange={(e) =>
+                setNewAddress({ ...newAddress, street: e.target.value })
+              }
+            />
+          </InputWrapper>
+
+          <InputWrapper label="Barangay">
+            <input
+              required
+              type="text"
+              className={inputClasses}
+              placeholder="Poblacion 1"
+              value={newAddress.barangay}
+              onChange={(e) =>
+                setNewAddress({ ...newAddress, barangay: e.target.value })
+              }
+            />
+          </InputWrapper>
+
+          <hr className="border-slate-100 my-2" />
+
+          {/* COORDINATES SECTION */}
+          <div className="space-y-3">
+            <div className="flex justify-between items-center px-1">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                Coordinates
+              </label>
+              <button
+                type="button"
+                onClick={() => setIsManual(!isManual)}
+                className="text-[10px] font-black text-teal-600 uppercase underline"
               >
-                {error ? (
-                  <AlertCircle size={18} />
-                ) : position.latitude ? (
-                  <MapPin size={18} className="animate-bounce-slow" />
-                ) : (
-                  <Loader2 size={18} className="animate-spin" />
-                )}
-              </div>
-
-              {/* Text Content */}
-              <div className="flex-1">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-0.5">
-                  Current Location
-                </p>
-
-                {error ? (
-                  <p className="text-sm font-bold text-red-600">{error}</p>
-                ) : position.latitude ? (
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-black text-slate-900 tracking-tight">
-                      {position.latitude.toFixed(4)}°,{" "}
-                      {position.longitude.toFixed(4)}°
-                    </p>
-                    <span className="px-2 py-0.5 bg-teal-50 text-[9px] font-black text-teal-700 rounded-md uppercase">
-                      Live
-                    </span>
-                  </div>
-                ) : (
-                  <p className="text-sm font-bold text-slate-500 animate-pulse">
-                    Fetching GPS coordinates...
-                  </p>
-                )}
-              </div>
+                {isManual ? "Use GPS instead" : "Edit Manually"}
+              </button>
             </div>
+
+            {isManual ? (
+              <div className="space-y-3 animate-in slide-in-from-top-2">
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    required
+                    type="number"
+                    step="any"
+                    placeholder="Latitude"
+                    className={inputClasses}
+                    value={position.latitude}
+                    onChange={(e) =>
+                      setPosition({ ...position, latitude: e.target.value })
+                    }
+                  />
+                  <input
+                    required
+                    type="number"
+                    step="any"
+                    placeholder="Longitude"
+                    className={inputClasses}
+                    value={position.longitude}
+                    onChange={(e) =>
+                      setPosition({ ...position, longitude: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="flex gap-2 p-3 bg-amber-50 border border-amber-100 rounded-2xl">
+                  <Info size={10} className="text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-[10px] font-bold text-amber-800 leading-tight">
+                    Right-click your location on{" "}
+                    <a
+                      href="https://maps.google.com"
+                      target="_blank"
+                      className="underline"
+                    >
+                      Google Maps
+                    </a>{" "}
+                    to copy precise coordinates.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center gap-3">
+                <div
+                  className={`p-2 rounded-xl ${isFetching ? "bg-indigo-100 text-indigo-600" : "bg-teal-100 text-teal-600"}`}
+                >
+                  {isFetching ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    <Navigation2 size={18} />
+                  )}
+                </div>
+                <div>
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    GPS Status
+                  </p>
+                  <p className="text-sm font-black text-slate-900">
+                    {isFetching
+                      ? "Locating..."
+                      : `${Number(position.latitude).toFixed(5)}, ${Number(position.longitude).toFixed(5)}`}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={isAddressSaving || !position.latitude || !position.longitude}
-            className="w-full bg-slate-900 text-white font-black py-4 rounded-[20px] shadow-xl shadow-slate-200 hover:bg-black transition-all not-disabled:active:scale-95 disabled:opacity-50 mt-2"
+            disabled={isAddressSaving || !position.latitude}
+            className="w-full bg-slate-900 text-white font-black py-4 rounded-2xl shadow-xl shadow-slate-200 hover:bg-black transition-all active:scale-95 disabled:opacity-50 mt-4 flex justify-center items-center gap-2"
           >
+            {isAddressSaving && <Loader2 size={18} className="animate-spin" />}
             {isAddressSaving ? "Saving..." : "Confirm Address"}
           </button>
         </form>
@@ -199,5 +251,15 @@ const AddressModal = ({
     </div>
   );
 };
+
+// Reusable Label Wrapper
+const InputWrapper = ({ label, children }) => (
+  <div>
+    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1.5 ml-1">
+      {label}
+    </label>
+    {children}
+  </div>
+);
 
 export default AddressModal;
