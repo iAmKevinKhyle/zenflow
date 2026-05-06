@@ -8,11 +8,13 @@ import {
   Calendar as CalendarIcon,
   Filter,
   RefreshCw,
+  ImageIcon,
 } from "lucide-react";
 import { getSchedule, removeBlock } from "../../services/therapistServices";
 import toast from "react-hot-toast";
 import BlockTimeModal from "./BlockTimeModal";
 import ConfirmModal from "../../components/ConfirmModal";
+import AuthenticatedImage from "../../components/AuthenticatedImage";
 
 const Schedule = () => {
   const [scheduleData, setScheduleData] = useState([]);
@@ -51,8 +53,8 @@ const Schedule = () => {
       const res = await getSchedule(selectedDate, selectedDate);
       if (res.success) {
         setScheduleData(res.data);
-        toast.success("Schedule reloaded.")
-      };
+        toast.success("Schedule reloaded.");
+      }
     } catch (error) {
       toast.error(error.message || "Failed to load schedule");
     }
@@ -186,11 +188,20 @@ const Schedule = () => {
                           {block.bookingId?.customerId?.lastName}
                         </h4>
                       </div>
-                      <div className="w-10 h-10 rounded-full bg-gray-100 overflow-hidden border-2 border-white shadow-sm">
-                        <img
-                          src={block.bookingId?.customerId?.profilePic}
-                          alt="Client"
-                        />
+                      <div
+                        className="w-10 h-10 rounded-full bg-gray-100 overflow-hidden border-2 border-white shadow-sm"
+                      >
+                        {block.bookingId?.customerId?.profileUrl ? (
+                          <AuthenticatedImage
+                            path={`/files/profile/${block.bookingId?.customerId?.profileUrl.split("/").pop()}`}
+                            className="max-w-full max-h-[600px] object-contain"
+                            alt="Payment Proof"
+                          />
+                        ) : (
+                          <div className="flex justify-center items-center w-full h-full">
+                            <ImageIcon size={24} />
+                          </div>
+                        )}
                       </div>
                     </div>
                   ) : isPersonal ? (
