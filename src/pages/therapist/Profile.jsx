@@ -11,10 +11,16 @@ import {
   Globe,
   Calendar,
   Key,
+  MapPin,
+  AlertCircle,
+  SaveIcon,
 } from "lucide-react";
 import logo from "../../assets/zenflow.svg";
 import {
+  addNewAddress,
   getTherapistProfile,
+  removeAddress,
+  setDefaultAddress,
   updateTherapistProfile,
   uploadAvatar,
 } from "../../services/therapistServices";
@@ -25,6 +31,9 @@ import AuthenticatedImage from "../../components/AuthenticatedImage";
 import { SPECIALTIES } from "../../data/data";
 import ChangePasswordForm from "../../components/ChangePasswordForm";
 import { validateUserUpdate } from "../../utils/validators";
+import Empty from "../../components/Empty";
+import ConfirmModal from "../../components/ConfirmModal";
+import AddressModal from "../../components/AddressModal";
 
 const TherapistProfile = () => {
   const [isSaving, setIsSaving] = useState(false);
@@ -48,17 +57,26 @@ const TherapistProfile = () => {
     licenseUrl: "",
     isVerified: false,
   });
-  // const [profileData, setProfileData] = useState(null);
+  const [addresses, setAddresses] = useState([]);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [addressError, setAdressError] = useState("");
+  const [addressSuccess, setAdressSuccess] = useState("");
+  const [actionModalType, setActionModalType] = useState("");
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [isAddressSaving, setIsAddressSaving] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const result = await getTherapistProfile();
         if (result.success) {
+          console.log(result);
+
           // Map the backend data to our local state keys
           setProfileData({
             ...result.data.userId,
@@ -70,6 +88,8 @@ const TherapistProfile = () => {
             licenseUrl: result.data.licenseUrl,
             isVerified: result.data.isVerified,
           });
+          
+          setAddresses(result.data.userId.addresses || []);
         }
       } catch (error) {
         console.error("Profile Load Error:", error);
@@ -109,7 +129,7 @@ const TherapistProfile = () => {
       toast.error(Object.values(errors)[0], { duration: 3000 });
       return;
     }
-    
+
     setIsSaving(true);
     try {
       const result = await updateTherapistProfile(profileData);
@@ -190,6 +210,70 @@ const TherapistProfile = () => {
       setProfileData({ ...profileData, profileUrl: response.data.profileUrl });
       toast.success("Profile updated!");
     }
+  };
+
+  const handleSaveAddress = async (payload) => {
+    setIsAddressSaving(true);
+    try {
+      const res = await addNewAddress(payload);
+
+      if (res.success) {
+        setAddresses(res.data);
+        setAdressSuccess("New address has been added successfully!");
+      }
+    } catch (error) {
+      setAdressError(error);
+    } finally {
+      setIsAddressSaving(false);
+    }
+
+    setTimeout(() => {
+      setAdressSuccess("");
+    }, 3000);
+  };
+
+  const handleAdressActionClicked = (type, id) => {
+    setShowConfirmModal(true);
+    setActionModalType(type);
+    setSelectedAddressId(id);
+  };
+
+  const handleDeleteAddress = async (id) => {
+    try {
+      const result = await removeAddress(id);
+
+      if (result.success) {
+        setAdressSuccess(result.message);
+        setAddresses(result.data);
+      }
+    } catch (err) {
+      setAdressError(err.message);
+    } finally {
+      setLoading(false);
+    }
+
+    setTimeout(() => {
+      setAdressSuccess("");
+    }, 3000);
+  };
+
+  const handleDefaultAddress = async (id) => {
+    try {
+      const result = await setDefaultAddress(id);
+
+      if (result.success) {
+        setAdressSuccess(result.message);
+        setAddresses(result.data);
+      }
+    } catch (err) {
+      setAdressError(err.message);
+    } finally {
+      setLoading(false);
+    }
+
+    setTimeout(() => {
+      setAdressSuccess("");
+    }, 3000);
   };
 
   return (
@@ -319,7 +403,7 @@ const TherapistProfile = () => {
             </div>
           </section>
 
-          {/* 2. THERAPIST DETAILS (Therapist Schema) */}
+          {/* 2.1. THERAPIST DETAILS (Therapist Schema) */}
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
             <div className="space-y-4">
               <div>
@@ -339,6 +423,87 @@ const TherapistProfile = () => {
                   {profileData.bio.length}/500
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* 2.2. THERAPIST Addresses */}
+          <section className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
+                  <MapPin size={20} />
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Saved Addresses
+                </h2>
+              </div>
+
+              <button
+                onClick={() => setShowAddressModal(true)}
+                className="text-teal-600 font-bold text-sm flex items-center gap-1 px-2 py-0.5 rounded-2xl cursor-pointer hover:bg-gray-200 transition"
+              >
+                <Plus size={16} /> Add New
+              </button>
+            </div>
+
+            {addressError && (
+              <div className="bg-red-50 border border-red-100 p-4 rounded-2xl flex items-center gap-3 text-red-600 text-sm font-bold">
+                <AlertCircle size={18} /> {addressError}
+              </div>
+            )}
+
+            {addressSuccess && (
+              <div className="bg-green-50 border border-green-100 p-4 rounded-2xl flex items-center gap-3 text-green-600 text-sm font-bold">
+                <AlertCircle size={18} /> {addressSuccess}
+              </div>
+            )}
+
+            <div className="space-y-4 mt-4">
+              {addresses.map((addr, i) => (
+                <div
+                  key={addr._id || i}
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-sm">
+                      <MapPin size={18} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-gray-900 text-sm">
+                        {addr.label}{" "}
+                        {addr.isDefault && (
+                          <span className="ml-2 text-[8px] bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full uppercase">
+                            Default
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-gray-500">{addr.address}</p>
+                    </div>
+                  </div>
+                  {!addr.isDefault && (
+                    <div>
+                      <button
+                        onClick={() =>
+                          handleAdressActionClicked("default", addr._id)
+                        }
+                        className="p-2 text-gray-400 hover:text-blue-500 transition"
+                      >
+                        <SaveIcon size={18} />
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleAdressActionClicked("remove", addr._id)
+                        }
+                        className="p-2 text-gray-400 hover:text-red-500 transition"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {addresses.length === 0 && <Empty />}
             </div>
           </section>
 
@@ -510,6 +675,43 @@ const TherapistProfile = () => {
             setShowSecurityModal(false);
           }}
           onClose={() => setShowSecurityModal(false)}
+        />
+      )}
+
+      {showAddressModal && (
+        <AddressModal
+          setShowAddressModal={setShowAddressModal}
+          handleSaveAddress={handleSaveAddress}
+          isAddressSaving={isAddressSaving}
+        />
+      )}
+
+      {showConfirmModal && (
+        <ConfirmModal
+          title={`${actionModalType} address`}
+          message={`Are you sure you want to ${actionModalType === "default" ? "set change default address" : "remove this address"}?`}
+          confirmText="Yes"
+          cancelText="Cancel"
+          loading={loading}
+          onCancel={() => {
+            setActionModalType("");
+            setShowConfirmModal(false);
+            setSelectedAddressId("");
+          }}
+          onConfirm={() => {
+            if (actionModalType === "default") {
+              handleDefaultAddress(selectedAddressId);
+            }
+
+            if (actionModalType === "remove") {
+              handleDeleteAddress(selectedAddressId);
+            }
+
+            setActionModalType("");
+            setShowConfirmModal(false);
+            setSelectedAddressId("");
+          }}
+          variant={actionModalType === "default" ? "primary" : "danger"}
         />
       )}
     </div>

@@ -157,3 +157,37 @@ export const uploadOrUpdateDocuments = async (endpoint, data, headers) => {
     throw error.response?.data || error.message;
   }
 };
+
+export const addNewAddress = async ({ label, address, coordinates }) => {
+  try {
+    const response = await api.post(`/users/addresses`, {
+      label,
+      address,
+      coordinates,
+    });
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const setDefaultAddress = async (id) => {
+  try {
+    const response = await api.patch(`/users/addresses/${id}/default`);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+export const removeAddress = async (id) => {
+  try {
+    const response = await api.delete(`/users/addresses/${id}`);
+
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};

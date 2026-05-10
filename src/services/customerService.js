@@ -73,7 +73,7 @@ export const updateMyProfile = async ({
 
 export const addNewAddress = async ({ label, address, coordinates }) => {
   try {
-    const response = await api.post(`/customer/addresses`, {
+    const response = await api.post(`/users/addresses`, {
       label,
       address,
       coordinates,
@@ -87,7 +87,7 @@ export const addNewAddress = async ({ label, address, coordinates }) => {
 
 export const setDefaultAddress = async (id) => {
   try {
-    const response = await api.patch(`/customer/addresses/${id}/default`);
+    const response = await api.patch(`/users/addresses/${id}/default`);
 
     return response.data;
   } catch (error) {
@@ -97,7 +97,7 @@ export const setDefaultAddress = async (id) => {
 
 export const removeAddress = async (id) => {
   try {
-    const response = await api.delete(`/customer/addresses/${id}`);
+    const response = await api.delete(`/users/addresses/${id}`);
 
     return response.data;
   } catch (error) {
