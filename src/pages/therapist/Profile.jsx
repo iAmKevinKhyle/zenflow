@@ -69,6 +69,7 @@ const TherapistProfile = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [isAddressSaving, setIsAddressSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -88,7 +89,7 @@ const TherapistProfile = () => {
             licenseUrl: result.data.licenseUrl,
             isVerified: result.data.isVerified,
           });
-          
+
           setAddresses(result.data.userId.addresses || []);
         }
       } catch (error) {
@@ -480,8 +481,8 @@ const TherapistProfile = () => {
                       <p className="text-xs text-gray-500">{addr.address}</p>
                     </div>
                   </div>
-                  {!addr.isDefault && (
-                    <div>
+                  <div>
+                    {!addr.isDefault && (
                       <button
                         onClick={() =>
                           handleAdressActionClicked("default", addr._id)
@@ -490,17 +491,17 @@ const TherapistProfile = () => {
                       >
                         <SaveIcon size={18} />
                       </button>
+                    )}
 
-                      <button
-                        onClick={() =>
-                          handleAdressActionClicked("remove", addr._id)
-                        }
-                        className="p-2 text-gray-400 hover:text-red-500 transition"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  )}
+                    <button
+                      onClick={() =>
+                        handleAdressActionClicked("remove", addr._id)
+                      }
+                      className="p-2 text-gray-400 hover:text-red-500 transition"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
                 </div>
               ))}
               {addresses.length === 0 && <Empty />}

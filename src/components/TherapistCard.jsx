@@ -19,6 +19,21 @@ const TherapistCard = ({ therapist }) => {
     return "General Practice";
   };
 
+  const getDefaultAddress = (addresses) => {
+    if (addresses.length <= 0) {
+      return "Location on Request";
+    }
+
+    if (addresses.length === 1) {
+      return addresses[0]?.address?.split(",").pop();
+    }
+
+    return addresses
+      .find((a) => a.isDefault)
+      ?.address?.split(",")
+      .pop();
+  };
+
   // Handling the possibility of multiple specialties
   // const primarySpecialty = specialties?.[0]?.name || "General Practice";
   const primarySpecialty = mapSpecalty(specialties);
@@ -89,7 +104,7 @@ const TherapistCard = ({ therapist }) => {
               <MapPin size={14} className="text-slate-400" />
             </div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-tighter">
-              {userId?.addresses?.[0]?.address || "Location on Request"}
+              {getDefaultAddress(userId?.addresses)}
             </span>
           </div>
         </div>
