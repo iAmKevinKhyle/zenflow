@@ -48,6 +48,7 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }) => {
           password: "",
           bio: "",
           experience: 0,
+          specialties: [{ name: "General Practice", price: 700 }],
         });
       }
     } catch (err) {

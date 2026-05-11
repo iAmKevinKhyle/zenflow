@@ -103,7 +103,7 @@ const TopUpDetails = () => {
               </div>
 
               <h2 className="text-3xl font-black text-slate-900 mb-1">
-                ${request.amount.toLocaleString()}
+                ₱{request.amount.toLocaleString()}
               </h2>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-8">
                 Requested Amount
