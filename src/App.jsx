@@ -51,8 +51,6 @@ function App() {
   const { isLoggedIn, userRole } = useAuth();
   const [isMaintenance, setIsMaintenance] = useState(false);
 
-  // todo: fix maintenance mode
-
   useEffect(() => {
     const checkStatus = async () => {
       try {

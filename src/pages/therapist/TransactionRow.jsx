@@ -47,7 +47,7 @@ const TransactionRow = ({ tx }) => {
         {tx.displayAmount.toLocaleString("en-PH", {
           style: "currency",
           currency: "PHP",
-        })}
+        })}{!isPayout && <span className="text-red-500"> (-10%)</span>}
       </td>
 
       <td className="px-8 py-5 text-center">
