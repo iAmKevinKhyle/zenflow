@@ -1,7 +1,14 @@
 import dayjs from "dayjs";
-import { MapPin, Check, Phone, Navigation } from "lucide-react";
+import { MapPin, Check, Phone, Navigation, X } from "lucide-react";
+import { useState } from "react";
+import ConfirmModal from "./ConfirmModal";
 
-const AppointmentCard = ({ apt, onAccept }) => {
+const AppointmentCard = ({ apt, onAccept, onReject, onCancel, loading }) => {
+  const [showBookingUpdateConfirm, setShowBookingUpdateConfirm] =
+    useState(false);
+  const [actionType, setActionType] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+
   // Construct Google Maps URL: https://www.google.com/maps/dir/?api=1&destination=lat,lng
   // Note: MongoDB coordinates are [lng, lat], so we reverse them for Google
   const handleRouteClick = () => {
@@ -14,6 +21,26 @@ const AppointmentCard = ({ apt, onAccept }) => {
 
   const handlePhoneClick = () => {
     window.open(`tel:${apt.customerId?.phoneNumber}`, "_self");
+  };
+
+  const handleActionClick = (id, action) => {
+    setActionType(action);
+    setSelectedId(id);
+    setShowBookingUpdateConfirm(true);
+  };
+
+  const handleConfirmClick = () => {
+    if (actionType === "accept") {
+      onAccept(selectedId);
+    } else if (actionType === "cancel") {
+      onCancel(selectedId);
+    } else if (actionType === "reject") {
+      onReject(selectedId);
+    }
+
+    setActionType("");
+    setSelectedId("");
+    setShowBookingUpdateConfirm(false);
   };
 
   return (
@@ -35,7 +62,7 @@ const AppointmentCard = ({ apt, onAccept }) => {
               {apt.customerId?.firstName} {apt.customerId?.lastName}
             </h4>
             <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest">
-              {apt.service.name} • {apt.service.duration} mins
+              {apt.service.name} • 60 mins
             </p>
           </div>
         </div>
@@ -56,19 +83,35 @@ const AppointmentCard = ({ apt, onAccept }) => {
 
       <div className="flex gap-2">
         {apt.status === "pending" ? (
-          <button
-            onClick={() => onAccept(apt._id)}
-            className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-teal-700 shadow-sm"
-          >
-            <Check size={14} /> Accept Booking
-          </button>
+          <>
+            <button
+              onClick={() => handleActionClick(apt._id, "accept")}
+              className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-teal-700 shadow-sm"
+            >
+              <Check size={14} /> Accept
+            </button>
+            <button
+              onClick={() => handleActionClick(apt._id, "reject")}
+              className="flex-1 bg-gray-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-700 shadow-sm"
+            >
+              <X size={14} /> Reject
+            </button>
+          </>
         ) : (
-          <button
-            onClick={handleRouteClick}
-            className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black shadow-sm"
-          >
-            <Navigation size={14} /> Open Route
-          </button>
+          <>
+            <button
+              onClick={handleRouteClick}
+              className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black shadow-sm"
+            >
+              <Navigation size={14} /> Map
+            </button>
+            <button
+              onClick={() => handleActionClick(apt._id, "cancel")}
+              className="flex-1 bg-red-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-700 shadow-sm"
+            >
+              <X size={14} /> Cancel
+            </button>
+          </>
         )}
 
         <button
@@ -78,6 +121,23 @@ const AppointmentCard = ({ apt, onAccept }) => {
           <Phone size={14} />
         </button>
       </div>
+
+      {showBookingUpdateConfirm && (
+        <ConfirmModal
+          title={actionType + " booking?"}
+          message={`Are you sure you want to ${actionType} this booking?`}
+          confirmText={`Yes, ${actionType}`}
+          cancelText="Cancel"
+          loading={loading}
+          onCancel={() => {
+            setShowBookingUpdateConfirm(false);
+            setActionType("");
+            setSelectedId("");
+          }}
+          onConfirm={handleConfirmClick}
+          variant={actionType === "accept" ? "primary" : "danger"}
+        />
+      )}
     </div>
   );
 };

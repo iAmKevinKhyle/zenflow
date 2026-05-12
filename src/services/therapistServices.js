@@ -65,6 +65,8 @@ export const updateBookingStatus = async (bookingId, status) => {
     const response = await api.patch(
       `/therapist/bookings/${bookingId}/${status}`,
     );
+    console.log(response);
+
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: "Failed to update booking" };
@@ -139,8 +141,7 @@ export const uploadAvatar = async (formData) => {
 
 export const handleBooking = async (id, endpoint) => {
   try {
-    const response = await api.patch(
-      `/customer/bookings/${id}/${endpoint}`);
+    const response = await api.patch(`/customer/bookings/${id}/${endpoint}`);
 
     return response.data;
   } catch (error) {

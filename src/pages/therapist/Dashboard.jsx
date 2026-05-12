@@ -24,6 +24,7 @@ import WithdrawModal from "./WithdrawModal";
 
 const TherapistDashboard = () => {
   const [loading, setLoading] = useState(true);
+  const [bookingLoading, setBookingLoading] = useState(false);
   const [stats, setStats] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [isOnline, setIsOnline] = useState(false);
@@ -36,32 +37,30 @@ const TherapistDashboard = () => {
   }, []);
 
   const fetchDashboardData = async () => {
-      try {
-        const [statsRes, aptsRes] = await Promise.all([
-          getDashboardStats(),
-          getAllAppointments(),
-        ]);
+    try {
+      const [statsRes, aptsRes] = await Promise.all([
+        getDashboardStats(),
+        getAllAppointments(),
+      ]);
 
-        if (statsRes.success) {
-          setStats(statsRes.data);
-          setIsOnline(statsRes.data.isAcceptingBookings);
-        }
-
-        if (aptsRes.success) {
-          setAppointments(aptsRes.data);
-          setPendingBookings(
-            aptsRes.data.filter((b) => b.status === "pending"),
-          );
-          setConfirmedBookings(
-            aptsRes.data.filter((b) => b.status === "confirmed"),
-          );
-        }
-      } catch (error) {
-        console.error("Dashboard Load Error:", error);
-      } finally {
-        setLoading(false);
+      if (statsRes.success) {
+        setStats(statsRes.data);
+        setIsOnline(statsRes.data.isAcceptingBookings);
       }
-    };
+
+      if (aptsRes.success) {
+        setAppointments(aptsRes.data);
+        setPendingBookings(aptsRes.data.filter((b) => b.status === "pending"));
+        setConfirmedBookings(
+          aptsRes.data.filter((b) => b.status === "confirmed"),
+        );
+      }
+    } catch (error) {
+      console.error("Dashboard Load Error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleToggleOnline = async () => {
     const newStatus = !isOnline;
@@ -75,11 +74,28 @@ const TherapistDashboard = () => {
     }
   };
 
+  const handleRejectBooking = async (bookingId) => {
+    setBookingLoading(true);
+    try {
+      const res = await updateBookingStatus(bookingId, "reject");
+      if (res.success) {
+        toast.success(res.message || "Booking Rejected!");
+
+        setPendingBookings((prev) => prev.filter((b) => b._id !== bookingId));
+      }
+    } catch (error) {
+      toast.error("Failed to accept booking.");
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
   const handleAcceptBooking = async (bookingId) => {
+    setBookingLoading(true);
     try {
       const res = await updateBookingStatus(bookingId, "confirm");
       if (res.success) {
-        toast.success("Booking Confirmed!");
+        toast.success(res.message || "Booking Confirmed!");
 
         // Move booking from pending to confirmed in local state
         const acceptedApt = pendingBookings.find((b) => b._id === bookingId);
@@ -91,6 +107,24 @@ const TherapistDashboard = () => {
       }
     } catch (error) {
       toast.error("Failed to accept booking.");
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
+  const handleCancelBooking = async (bookingId) => {
+    setBookingLoading(true);
+    try {
+      const res = await updateBookingStatus(bookingId, "cancel");
+      if (res.success) {
+        toast.success(res.message || "Booking Cancelled!");
+
+        setConfirmedBookings((prev) => prev.filter((b) => b._id !== bookingId));
+      }
+    } catch (error) {
+      toast.error("Failed to accept booking.");
+    } finally {
+      setBookingLoading(false);
     }
   };
 
@@ -194,6 +228,8 @@ const TherapistDashboard = () => {
                         key={apt._id}
                         apt={apt}
                         onAccept={handleAcceptBooking}
+                        onReject={handleRejectBooking}
+                        loading={bookingLoading}
                       />
                     ))}
                   </div>
@@ -205,10 +241,15 @@ const TherapistDashboard = () => {
                 <h2 className="text-xl font-bold text-gray-900 mb-6">
                   Today's Route
                 </h2>
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {confirmedBookings.length > 0 ? (
                     confirmedBookings.map((apt) => (
-                      <AppointmentCard key={apt._id} apt={apt} />
+                      <AppointmentCard
+                        key={apt._id}
+                        apt={apt}
+                        onCancel={handleCancelBooking}
+                        loading={bookingLoading}
+                      />
                     ))
                   ) : (
                     <p className="text-center py-10 text-gray-400 font-bold text-sm">
