@@ -46,6 +46,7 @@ import TransactionHistory from "./pages/customer/TransactionHistory";
 import BookingHistory from "./pages/customer/BookingHistory";
 import PayoutRequestsPage from "./pages/admin/PayoutRequestPage";
 import PayoutDetails from "./pages/admin/PayoutDetails";
+import AdminResolutionCenter from "./pages/admin/AdminResolutionCenter";
 
 function App() {
   const { isLoggedIn, userRole } = useAuth();
@@ -155,6 +156,7 @@ function App() {
               />
               <Route path="/admin/topup" element={<TopUpRequestsPage />} />
               <Route path="/admin/payout" element={<PayoutRequestsPage />} />
+              <Route path="/admin/report" element={<AdminResolutionCenter />} />
               <Route path="/admin/topup/:id" element={<TopUpDetails />} />
               <Route path="/admin/payout/:id" element={<PayoutDetails />} />
               <Route path="/admin/verify/:id" element={<VerifyTherapists />} />

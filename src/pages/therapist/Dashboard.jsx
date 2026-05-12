@@ -30,6 +30,7 @@ const TherapistDashboard = () => {
   const [isOnline, setIsOnline] = useState(false);
   const [pendingBookings, setPendingBookings] = useState([]);
   const [confirmedBookings, setConfirmedBookings] = useState([]);
+  const [disputedBookings, setDisputedBookings] = useState([]);
   const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
 
   useEffect(() => {
@@ -53,6 +54,11 @@ const TherapistDashboard = () => {
         setPendingBookings(aptsRes.data.filter((b) => b.status === "pending"));
         setConfirmedBookings(
           aptsRes.data.filter((b) => b.status === "confirmed"),
+        );
+        setDisputedBookings(
+          aptsRes.data.filter(
+            (b) => b.status === "disputed" || b.status === "under_review",
+          ),
         );
       }
     } catch (error) {
@@ -127,6 +133,11 @@ const TherapistDashboard = () => {
       setBookingLoading(false);
     }
   };
+
+  // const handleCounterDispute = async (bookingId) => {
+  //   setBookingLoading(true);
+  //   console.log("Dispute: ", bookingId);
+  // }
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
@@ -205,25 +216,27 @@ const TherapistDashboard = () => {
           <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-bold text-gray-900">
-                Upcoming Route
+                Upcoming Bookings
               </h2>
               <span className="text-xs font-bold text-teal-600 bg-teal-50 px-3 py-1 rounded-full uppercase tracking-widest">
-                Today
+                Upcoming
               </span>
             </div>
 
             {/* Left Column */}
             <div className="lg:col-span-2 space-y-6">
-              {pendingBookings.length > 0 && (
-                <div className="rounded-3xl">
+              <div className="rounded-3xl">
+                {pendingBookings.length > 0 && (
                   <h2 className="text-xl font-bold text-amber-900 mb-6 flex items-center gap-2">
                     Action Required{" "}
                     <span className="text-[10px] bg-amber-200 px-2 py-1 rounded-lg">
-                      {pendingBookings.length}
+                      {pendingBookings?.length || ""}
                     </span>
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {pendingBookings.map((apt) => (
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {pendingBookings.length > 0 ? (
+                    pendingBookings.map((apt) => (
                       <AppointmentCard
                         key={apt._id}
                         apt={apt}
@@ -231,15 +244,19 @@ const TherapistDashboard = () => {
                         onReject={handleRejectBooking}
                         loading={bookingLoading}
                       />
-                    ))}
-                  </div>
+                    ))
+                  ) : (
+                    <p className="text-center py-10 text-gray-400 font-bold text-sm col-span-2">
+                      No upcoming bookings.
+                    </p>
+                  )}
                 </div>
-              )}
+              </div>
 
               {/* Confirmed Route Section */}
               <div className="bg-white">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">
-                  Today's Route
+                  Confirmed Bookings
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {confirmedBookings.length > 0 ? (
@@ -252,8 +269,31 @@ const TherapistDashboard = () => {
                       />
                     ))
                   ) : (
-                    <p className="text-center py-10 text-gray-400 font-bold text-sm">
-                      No confirmed routes for today.
+                    <p className="text-center py-10 text-gray-400 font-bold text-sm col-span-2">
+                      No confirmed bookings.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Disputed Bookings Section */}
+              <div className="bg-white">
+                <h2 className="text-xl font-bold text-gray-900 mb-6">
+                  Disputed Bookings
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {disputedBookings.length > 0 ? (
+                    disputedBookings.map((apt) => (
+                      <AppointmentCard
+                        key={apt._id}
+                        apt={apt}
+                        // onCounter={handleCounterDispute}
+                        // loading={bookingLoading}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-center py-10 text-gray-400 font-bold text-sm col-span-2">
+                      No disputed bookings.
                     </p>
                   )}
                 </div>

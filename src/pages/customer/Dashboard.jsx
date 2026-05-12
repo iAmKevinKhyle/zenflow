@@ -29,6 +29,8 @@ import AuthenticatedImage from "../../components/AuthenticatedImage";
 import Empty from "../../components/Empty";
 import toast from "react-hot-toast";
 import ConfirmModal from "../../components/ConfirmModal";
+import { Button } from "antd";
+import ReportIssueModal from "../../components/ReportIssueModal";
 
 // todo: fix timezone error
 
@@ -38,21 +40,23 @@ const Dashboard = () => {
   const [showTopUpModal, setShowTopUpModal] = useState(false);
   const [showActionConfirmModal, setShowActionConfirmModal] = useState(false);
   const [actionData, setActionData] = useState({});
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState({});
 
   useEffect(() => {
-    const fetchOverview = async () => {
-      try {
-        const response = await getDashboardOverview();
-        setData(response.data);
-      } catch (err) {
-        console.error("Dashboard load failed", err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchOverview();
   }, []);
 
+  const fetchOverview = async () => {
+    try {
+      const response = await getDashboardOverview();
+      setData(response.data);
+    } catch (err) {
+      console.error("Dashboard load failed", err);
+    } finally {
+      setLoading(false);
+    }
+  };
   const handleActionConfirm = (id, action) => {
     setShowActionConfirmModal(true);
     setActionData({ id, action });
@@ -247,6 +251,20 @@ const Dashboard = () => {
                       Mark Completed
                     </button>
                   )}
+
+                  {booking.status === "confirmed" &&
+                    new Date() > new Date(booking.schedule.date) && (
+                      <button
+                        onClick={() => {
+                          setShowDisputeModal(true);
+                          setSelectedBooking(booking);
+                        }}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-red-100 transition-all active:scale-95 border border-red-100"
+                      >
+                        <AlertTriangle size={10} />
+                        Report Issue
+                      </button>
+                    )}
                 </div>
               </div>
             ))
@@ -396,6 +414,19 @@ const Dashboard = () => {
             handleAction();
             setActionData({});
             setShowActionConfirmModal(false);
+          }}
+        />
+      )}
+
+      {showDisputeModal && (
+        <ReportIssueModal
+          booking={selectedBooking}
+          setShowDisputeModal={setShowDisputeModal}
+          onSuccess={() => {
+            fetchOverview();
+            toast.success("Report has been submitted successfully.");
+            setShowDisputeModal(false);
+            setSelectedBooking({});
           }}
         />
       )}

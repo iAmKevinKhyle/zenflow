@@ -1,11 +1,29 @@
 import dayjs from "dayjs";
-import { MapPin, Check, Phone, Navigation, X } from "lucide-react";
+import {
+  MapPin,
+  Check,
+  Phone,
+  Navigation,
+  X,
+  ShieldCheck,
+  Info,
+} from "lucide-react";
 import { useState } from "react";
 import ConfirmModal from "./ConfirmModal";
+import CounterClaimModal from "./CounterClaimModal";
+import toast from "react-hot-toast";
 
-const AppointmentCard = ({ apt, onAccept, onReject, onCancel, loading }) => {
+const AppointmentCard = ({
+  apt,
+  onAccept,
+  onReject,
+  onCancel,
+  onCounter,
+  loading,
+}) => {
   const [showBookingUpdateConfirm, setShowBookingUpdateConfirm] =
     useState(false);
+  const [showCounterModal, setShowCounterModal] = useState(false);
   const [actionType, setActionType] = useState("");
   const [selectedId, setSelectedId] = useState("");
 
@@ -26,7 +44,11 @@ const AppointmentCard = ({ apt, onAccept, onReject, onCancel, loading }) => {
   const handleActionClick = (id, action) => {
     setActionType(action);
     setSelectedId(id);
-    setShowBookingUpdateConfirm(true);
+    if (action === "counter") {
+      setShowCounterModal(true);
+    } else {
+      setShowBookingUpdateConfirm(true);
+    }
   };
 
   const handleConfirmClick = () => {
@@ -81,45 +103,80 @@ const AppointmentCard = ({ apt, onAccept, onReject, onCancel, loading }) => {
         </p>
       </div>
 
-      <div className="flex gap-2">
-        {apt.status === "pending" ? (
-          <>
-            <button
-              onClick={() => handleActionClick(apt._id, "accept")}
-              className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-teal-700 shadow-sm"
-            >
-              <Check size={14} /> Accept
-            </button>
-            <button
-              onClick={() => handleActionClick(apt._id, "reject")}
-              className="flex-1 bg-gray-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-700 shadow-sm"
-            >
-              <X size={14} /> Reject
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              onClick={handleRouteClick}
-              className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black shadow-sm"
-            >
-              <Navigation size={14} /> Map
-            </button>
-            <button
-              onClick={() => handleActionClick(apt._id, "cancel")}
-              className="flex-1 bg-red-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-700 shadow-sm"
-            >
-              <X size={14} /> Cancel
-            </button>
-          </>
-        )}
+      <div>
+        <div className="flex gap-2">
+          {apt.status === "pending" && (
+            <>
+              <button
+                onClick={() => handleActionClick(apt._id, "accept")}
+                className="flex-1 bg-teal-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-teal-700 shadow-sm"
+              >
+                <Check size={14} /> Accept
+              </button>
+              <button
+                onClick={() => handleActionClick(apt._id, "reject")}
+                className="flex-1 bg-gray-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-700 shadow-sm"
+              >
+                <X size={14} /> Reject
+              </button>
+            </>
+          )}
 
-        <button
-          onClick={handlePhoneClick}
-          className="px-4 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-all"
-        >
-          <Phone size={14} />
-        </button>
+          {apt.status === "confirmed" && (
+            <>
+              <button
+                onClick={handleRouteClick}
+                className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black shadow-sm"
+              >
+                <Navigation size={14} /> Map
+              </button>
+              <button
+                onClick={() => handleActionClick(apt._id, "cancel")}
+                className="flex-1 bg-red-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-red-700 shadow-sm"
+              >
+                <X size={14} /> Cancel
+              </button>
+            </>
+          )}
+
+          {apt.status === "disputed" && (
+            <button
+              onClick={() => handleActionClick(apt._id, "counter")}
+              className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-700 shadow-sm"
+            >
+              <ShieldCheck size={14} />
+              Submit Counter
+            </button>
+          )}
+
+          {apt.status === "under_review" && (
+            <div className="flex-1 opacity-50 bg-blue-600 text-white py-3 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 shadow-sm">
+              <ShieldCheck size={14} />
+              Already submitted
+            </div>
+          )}
+
+          <button
+            onClick={handlePhoneClick}
+            className="px-4 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-all"
+          >
+            <Phone size={14} />
+          </button>
+        </div>
+
+        {apt.status === "under_review" && (
+          <div className="flex gap-3 p-4 mt-4 bg-blue-100 border border-slate-100 rounded-2xl mb-6">
+            <Info size={16} className="text-blue-700 shrink-0 mt-0.5" />
+
+            <p className="text-[10px] font-bold text-blue-700 leading-relaxed">
+              This dispute is currently under review by the ZenFlow staff. Our
+              team may contact you through phone call, email, or in-app
+              communication if additional information or clarification is needed
+              regarding this case. Please keep your lines open and monitor your
+              notifications for updates.
+            </p>
+          </div>
+        )}
       </div>
 
       {showBookingUpdateConfirm && (
@@ -136,6 +193,16 @@ const AppointmentCard = ({ apt, onAccept, onReject, onCancel, loading }) => {
           }}
           onConfirm={handleConfirmClick}
           variant={actionType === "accept" ? "primary" : "danger"}
+        />
+      )}
+
+      {showCounterModal && (
+        <CounterClaimModal
+          booking={apt}
+          onSuccess={() => {
+            toast.success("Counter dispute submitted successfully.");
+          }}
+          setShowCounterModal={setShowCounterModal}
         />
       )}
     </div>
