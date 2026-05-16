@@ -29,7 +29,6 @@ import AuthenticatedImage from "../../components/AuthenticatedImage";
 import Empty from "../../components/Empty";
 import toast from "react-hot-toast";
 import ConfirmModal from "../../components/ConfirmModal";
-import { Button } from "antd";
 import ReportIssueModal from "../../components/ReportIssueModal";
 
 // todo: fix timezone error
